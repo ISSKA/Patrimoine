@@ -55,3 +55,34 @@ main {
 .leaflet-control-attribution {
     font-size: 10px;
 }
+
+
+/* Marqueurs Patrimoine */
+.patrimoine-marker {
+    background: transparent;
+    border: none;
+}
+
+/* Fenêtres d'information */
+.patrimoine-popup h3 {
+    margin: 0 0 10px;
+    font-size: 16px;
+}
+
+.patrimoine-popup table {
+    border-collapse: collapse;
+    width: 100%;
+}
+
+.patrimoine-popup th,
+.patrimoine-popup td {
+    padding: 5px 8px;
+    border-bottom: 1px solid #ddd;
+    text-align: left;
+    font-size: 12px;
+}
+
+.patrimoine-popup th {
+    font-weight: bold;
+    white-space: nowrap;
+}

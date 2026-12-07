@@ -398,7 +398,7 @@ main {
     padding: 5px 0;
     border: none;
     background: transparent;
-    color: #1769aa;
+    color: #777;
     font-size: 12px;
     font-weight: 600;
     cursor: pointer;
@@ -406,8 +406,17 @@ main {
 }
 
 .patrimoine-popup-zoom:hover {
-    color: #0b4778;
+    color: #333;
     text-decoration: underline;
+}
+
+/* Icône loupe */
+.patrimoine-popup-zoom-icone {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 17px;
+    height: 17px;
 }
 
 /* Bouton replier / déplier */
@@ -415,20 +424,22 @@ main {
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 28px;
-    height: 28px;
+    width: 26px;
+    height: 26px;
     padding: 0;
     border: 1px solid #ccc;
     border-radius: 4px;
     background: #f5f5f5;
-    color: #263746;
+    color: #777;
     font-size: 17px;
+    font-weight: normal;
     cursor: pointer;
     flex-shrink: 0;
 }
 
 .patrimoine-popup-toggle:hover {
     background: #e5e5e5;
+    color: #333;
 }
 
 /* Zone du tableau */

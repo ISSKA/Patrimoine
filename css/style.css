@@ -372,14 +372,3 @@ main {
         font-size: 10px;
     }
 }
-
-/* Supprimer la pointe des étiquettes Leaflet */
-
-.leaflet-tooltip.patrimoine-etiquette::before {
-    display: none !important;
-    border: none !important;
-}
-
-.leaflet-tooltip.patrimoine-etiquette::after {
-    display: none !important;
-}

@@ -3,7 +3,8 @@ name: Synchronisation Baserow
 on:
   workflow_dispatch:
   schedule:
-    - cron: "0 3 * * *"
+    - cron: "17 3 1 * *"
+      timezone: "Europe/Zurich"
 
 permissions:
   contents: write

@@ -1,6 +1,8 @@
+
 import json
 import os
 import urllib.request
+from datetime import datetime, timezone
 from pathlib import Path
 
 from pyproj import Transformer
@@ -23,31 +25,40 @@ transformer = Transformer.from_crs(
     always_xy=True
 )
 
-# Champs autorisés dans le JSON public
-FIELDS = [
-    "Nom",
-    "No fiche",
-    "X MN95",
-    "Y MN95",
-    "z",
-    "Type d'objet",
-    "Etat des lieux",
-    "Commune nom",
-    "Canton",
-]
+# Champs techniques ajoutés automatiquement par Baserow,
+# et qui ne sont pas des colonnes de l'inventaire.
+SYSTEM_FIELDS = {
+    "id",
+    "order",
+    "created_on",
+    "updated_on",
+}
 
 
 def get_value(value):
-    """Normalise les champs Baserow, notamment les champs de sélection."""
-    if isinstance(value, dict):
-        return value.get("value")
+    """Normalise les valeurs Baserow sans perdre les fichiers ou objets complexes."""
+
     if isinstance(value, list):
         return [get_value(item) for item in value]
+
+    if isinstance(value, dict):
+        # Pour les champs de sélection et les relations Baserow
+        if "value" in value:
+            return get_value(value["value"])
+
+        # Pour les fichiers et autres objets complexes,
+        # conserver les informations disponibles.
+        return {
+            key: get_value(item)
+            for key, item in value.items()
+        }
+
     return value
 
 
 def fetch_rows():
     """Récupère toutes les pages de la table Baserow."""
+
     url = API_URL
     rows = []
 
@@ -70,12 +81,19 @@ def main():
     rows = fetch_rows()
     patrimoine = []
 
+    # Date et heure de cette synchronisation
+    date_actualisation = datetime.now(timezone.utc).isoformat()
+
     for row in rows:
+
+        # Récupération automatique de toutes les colonnes
         item = {
-            field: get_value(row.get(field))
-            for field in FIELDS
+            field: get_value(value)
+            for field, value in row.items()
+            if field not in SYSTEM_FIELDS
         }
 
+        # Conversion des coordonnées MN95 en longitude / latitude
         try:
             x = float(item["X MN95"])
             y = float(item["Y MN95"])
@@ -85,9 +103,12 @@ def main():
             item["longitude"] = longitude
             item["latitude"] = latitude
 
-        except (TypeError, ValueError):
+        except (KeyError, TypeError, ValueError):
             item["longitude"] = None
             item["latitude"] = None
+
+        # Date de dernière synchronisation
+        item["date_actualisation"] = date_actualisation
 
         patrimoine.append(item)
 
@@ -100,6 +121,8 @@ def main():
     )
 
     print(f"{len(patrimoine)} fiches récupérées.")
+    print(f"Nombre de colonnes : {len(patrimoine[0]) if patrimoine else 0}")
+    print(f"Date d'actualisation : {date_actualisation}")
     print(f"Fichier créé : {output}")
 
 

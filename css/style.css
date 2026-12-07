@@ -86,3 +86,156 @@ main {
     font-weight: bold;
     white-space: nowrap;
 }
+
+
+/* ==========================================
+   SYMBOLES PATRIMOINE
+   ========================================== */
+
+.patrimoine-marker {
+    background: transparent;
+    border: none;
+}
+
+.patrimoine-symbole {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 30px;
+    font-family: "DejaVu Sans", Arial, sans-serif;
+    font-size: 23px;
+    font-weight: bold;
+    line-height: 1;
+    -webkit-text-stroke: 1px white;
+    paint-order: stroke fill;
+    filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.35));
+}
+
+/* ==========================================
+   ETIQUETTES DES SITES
+   ========================================== */
+
+.patrimoine-etiquette {
+    background: rgba(255, 255, 255, 0.92);
+    border: 1px solid rgba(70, 70, 70, 0.35);
+    border-radius: 3px;
+    color: #222;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 5px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+    white-space: nowrap;
+}
+
+.patrimoine-etiquette::before {
+    border-right-color: rgba(255, 255, 255, 0.92);
+}
+
+/* ==========================================
+   PANNEAU DES FILTRES
+   ========================================== */
+
+.patrimoine-filtres {
+    background: white;
+    border: 1px solid #bbb;
+    border-radius: 5px;
+    padding: 9px 11px;
+    width: 225px;
+    max-height: 65vh;
+    overflow-y: auto;
+    box-shadow: 0 1px 5px rgba(0, 0, 0, 0.25);
+    color: #222;
+    font-family: Arial, sans-serif;
+    font-size: 12px;
+}
+
+.patrimoine-filtres-titre {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+    margin-bottom: 7px;
+}
+
+.patrimoine-filtres-toggle {
+    border: 1px solid #bbb;
+    border-radius: 3px;
+    background: #f5f5f5;
+    cursor: pointer;
+    font-size: 16px;
+    width: 25px;
+    height: 23px;
+}
+
+.patrimoine-filtres fieldset {
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    margin: 7px 0;
+    padding: 6px 8px;
+}
+
+.patrimoine-filtres legend {
+    font-weight: bold;
+    padding: 0 4px;
+}
+
+.patrimoine-filtre-ligne {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 3px 0;
+    cursor: pointer;
+}
+
+.patrimoine-filtre-ligne input {
+    margin: 0;
+    cursor: pointer;
+}
+
+.patrimoine-actions {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 5px;
+}
+
+.patrimoine-actions button {
+    border: 1px solid #ccc;
+    border-radius: 3px;
+    background: #f5f5f5;
+    padding: 3px 7px;
+    font-size: 11px;
+    cursor: pointer;
+}
+
+.patrimoine-actions button:hover,
+.patrimoine-filtres-toggle:hover {
+    background: #e5e5e5;
+}
+
+/* ==========================================
+   POPUP DES FICHES
+   ========================================== */
+
+.patrimoine-popup h3 {
+    margin: 0 0 10px;
+    font-size: 16px;
+}
+
+.patrimoine-popup table {
+    border-collapse: collapse;
+    width: 100%;
+}
+
+.patrimoine-popup th,
+.patrimoine-popup td {
+    padding: 5px 8px;
+    border-bottom: 1px solid #ddd;
+    text-align: left;
+    font-size: 12px;
+}
+
+.patrimoine-popup th {
+    font-weight: bold;
+    white-space: nowrap;
+}

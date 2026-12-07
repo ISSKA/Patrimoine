@@ -306,7 +306,18 @@ function creerPopup(site, type, etat) {
             <div class="patrimoine-popup-actions">
 
                 <button type="button" class="patrimoine-popup-zoom">
-                    <span class="patrimoine-popup-zoom-icone">⌕</span>
+                    <span class="patrimoine-popup-zoom-icone">
+                        <svg width="17" height="17"
+                             viewBox="0 0 24 24"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="1.8"
+                             stroke-linecap="round">
+                            <circle cx="10" cy="10" r="6.5"/>
+                            <path d="M10 7v6M7 10h6"/>
+                            <path d="M15 15l6 6"/>
+                        </svg>
+                    </span>
                     <span>Zoom sur l'objet</span>
                 </button>
 
@@ -314,7 +325,7 @@ function creerPopup(site, type, etat) {
                         class="patrimoine-popup-toggle"
                         aria-label="Replier la fiche"
                         title="Replier la fiche">
-                    ⌃
+                    ^
                 </button>
 
             </div>
@@ -351,7 +362,7 @@ function activerCommandesPopup(popup, map, latlng) {
     // Fiche ouverte par défaut
     contenu.classList.remove("patrimoine-popup-replie");
 
-    boutonToggle.textContent = "⌃";
+    boutonToggle.textContent = "^";
     boutonToggle.setAttribute("aria-label", "Replier la fiche");
     boutonToggle.title = "Replier la fiche";
 
@@ -362,7 +373,7 @@ function activerCommandesPopup(popup, map, latlng) {
             "patrimoine-popup-replie"
         );
 
-        boutonToggle.textContent = replie ? "⌄" : "⌃";
+        boutonToggle.textContent = replie ? "v" : "^";
 
         boutonToggle.setAttribute(
             "aria-label",

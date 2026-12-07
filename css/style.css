@@ -323,33 +323,69 @@ main {
    POPUP DES FICHES
    ========================================== */
 
-.patrimoine-popup h3 {
-    margin: 0 0 10px;
-    font-size: 16px;
+.patrimoine-popup {
+    min-width: 300px;
+    max-width: 440px;
 }
 
-.patrimoine-popup p {
-    margin: 5px 0;
+.patrimoine-popup h3 {
+    margin: 0 0 12px;
+    padding-bottom: 9px;
+    font-size: 15px;
+    font-weight: bold;
     line-height: 1.4;
 }
 
-.patrimoine-popup table {
-    border-collapse: collapse;
-    width: 100%;
+.patrimoine-popup-date {
+    font-weight: bold;
+    font-size: 13px;
 }
 
-.patrimoine-popup th,
-.patrimoine-popup td {
-    padding: 5px 8px;
-    border-bottom: 1px solid #ddd;
-
-    text-align: left;
+.patrimoine-popup-table {
+    width: 100%;
+    border-collapse: collapse;
     font-size: 12px;
 }
 
-.patrimoine-popup th {
+.patrimoine-popup-table td {
+    padding: 6px 8px;
+    vertical-align: top;
+    line-height: 1.4;
+}
+
+/* Alternance des lignes */
+.patrimoine-popup-table tr:not(.patrimoine-popup-section):nth-child(even) {
+    background: #f0f0f0;
+}
+
+.patrimoine-popup-table tr:not(.patrimoine-popup-section):nth-child(odd) {
+    background: #fff;
+}
+
+/* Séparateur vertical entre les deux colonnes */
+.patrimoine-popup-table tr:not(.patrimoine-popup-section) td + td {
+    border-left: 1px solid #ccc;
+}
+
+/* Colonne des intitulés */
+.patrimoine-popup-table tr:not(.patrimoine-popup-section) td:first-child {
+    width: 43%;
+    font-weight: 600;
+}
+
+/* Titres des groupes */
+.patrimoine-popup-section td {
+    padding: 11px 8px 5px;
     font-weight: bold;
-    white-space: nowrap;
+    font-size: 12px;
+    color: #263746;
+    background: white;
+}
+
+/* Liens vers les photos et documents */
+.patrimoine-popup a {
+    color: #1769aa;
+    text-decoration: underline;
 }
 
 

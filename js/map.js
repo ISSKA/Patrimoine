@@ -33,6 +33,21 @@ const relief = L.tileLayer.wms("https://wms.geo.admin.ch/", {
     attribution: "© swisstopo"
 });
 
+const geoCover = L.tileLayer.wms("https://wms.geo.admin.ch/", {
+    layers: [
+        "ch.swisstopo.geologie-swissgeocover2d_bedrock",
+        "ch.swisstopo.geologie-swissgeocover2d_unconsolidated",
+        "ch.swisstopo.geologie-swissgeocover2d_lines",
+        "ch.swisstopo.geologie-swissgeocover2d_tecto_lines",
+        "ch.swisstopo.geologie-swissgeocover2d_points",
+        "ch.swisstopo.geologie-swissgeocover2d_surfaces"
+    ].join(","),
+    format: "image/png",
+    transparent: true,
+    version: "1.3.0",
+    attribution: "© swisstopo"
+});
+
 fondCarte.addTo(map);
 
 

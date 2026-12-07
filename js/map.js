@@ -691,7 +691,8 @@ controleFiltres.onAdd = function () {
     const fondsCartographiques = [
         ["Carte nationale", fondCarte],
         ["Orthophoto", orthophoto],
-        ["Relief", relief]
+        ["Relief", relief],
+        ["GeoCover", geoCover]
     ];
 
     const nomGroupe = "fond-cartographique-" + L.stamp(map);

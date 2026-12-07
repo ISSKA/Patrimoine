@@ -309,19 +309,37 @@ function creerPopup(site, type, etat) {
         `;
     });
 
-    return `
-        <div class="patrimoine-popup">
+return `
+    <div class="patrimoine-popup">
 
-            <h3>${echapperHTML(nom)}</h3>
+        <h3>${echapperHTML(nom)}</h3>
 
+        <div class="patrimoine-popup-controles">
+            <label>Hauteur :</label>
+            <select
+                onchange="
+                    this.closest('.patrimoine-popup')
+                        .querySelector('.patrimoine-popup-table-wrap')
+                        .style.height = this.value;
+                "
+            >
+                <option value="300px">Petite</option>
+                <option value="450px" selected>Moyenne</option>
+                <option value="600px">Grande</option>
+            </select>
+        </div>
+
+        <div class="patrimoine-popup-table-wrap">
             <table class="patrimoine-popup-table">
                 <tbody>
                     ${tableau}
                 </tbody>
             </table>
-
         </div>
-    `;
+
+    </div>
+`;
+    
 }
 
 

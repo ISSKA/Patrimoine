@@ -296,42 +296,42 @@ function creerPopup(site, type, etat) {
         `;
     });
 
+    return `
+        <div class="patrimoine-popup">
 
-return `
-    <div class="patrimoine-popup">
+            <h3>${echapperHTML(nom)}</h3>
 
-        <h3>${echapperHTML(nom)}</h3>
+            <hr class="patrimoine-popup-separateur">
 
-        <hr class="patrimoine-popup-separateur">
+            <div class="patrimoine-popup-actions">
 
-        <div class="patrimoine-popup-actions">
+                <button type="button" class="patrimoine-popup-zoom">
+                    <span class="patrimoine-popup-zoom-icone">⌕</span>
+                    <span>Zoom sur l'objet</span>
+                </button>
 
-            <button type="button" class="patrimoine-popup-zoom">
-                <span class="patrimoine-popup-zoom-icone">⌕</span>
-                <span>Zoom sur l'objet</span>
-            </button>
+                <button type="button"
+                        class="patrimoine-popup-toggle"
+                        aria-label="Replier la fiche"
+                        title="Replier la fiche">
+                    ⌃
+                </button>
 
-            <button type="button"
-                    class="patrimoine-popup-toggle"
-                    aria-label="Replier la fiche"
-                    title="Replier la fiche">
-                ⌃
-            </button>
+            </div>
+
+            <hr class="patrimoine-popup-separateur">
+
+            <div class="patrimoine-popup-table-wrap">
+                <table class="patrimoine-popup-table">
+                    <tbody>${tableau}</tbody>
+                </table>
+            </div>
 
         </div>
+    `;
+}
 
-        <hr class="patrimoine-popup-separateur">
-
-        <div class="patrimoine-popup-table-wrap">
-            <table class="patrimoine-popup-table">
-                <tbody>${tableau}</tbody>
-            </table>
-        </div>
-
-    </div>
-`;
-
-    
+// Commandes de la fenêtre popup
 function activerCommandesPopup(popup, map, latlng) {
 
     const contenu = popup.querySelector(
@@ -376,9 +376,7 @@ function activerCommandesPopup(popup, map, latlng) {
 
     // Zoom sur l'objet
     boutonZoom.addEventListener("click", function () {
-
         map.setView(latlng, Math.max(map.getZoom(), 17));
-
     });
 }
 

@@ -195,43 +195,195 @@ function echapperHTML(texte) {
 // ============================================================
 
 function creerPopup(site, type, etat) {
+
     const nom = site["Nom"] || "Site sans nom";
+
+    // Format de la date de dernière actualisation
+    let dateActualisation = "date inconnue";
+
+    if (site["date_actualisation"]) {
+        const date = new Date(site["date_actualisation"]);
+
+        if (!isNaN(date.getTime())) {
+            dateActualisation = date.toLocaleDateString("fr-CH");
+        }
+    }
+
+    // Recherche d'un champ sous plusieurs noms possibles
+    function valeur(...noms) {
+        for (const nomChamp of noms) {
+            const v = site[nomChamp];
+
+            if (v !== null && v !== undefined && v !== "") {
+                return v;
+            }
+        }
+        return null;
+    }
+
+    // Affichage des valeurs simples, listes et fichiers
+    function afficherValeur(v) {
+
+        if (v === null || v === undefined || v === "") {
+            return "";
+        }
+
+        if (Array.isArray(v)) {
+            return v.map(afficherValeur).filter(Boolean).join("<br>");
+        }
+
+        if (typeof v === "object") {
+
+            // Fichier Baserow avec adresse URL
+            if (v.url && /^https?:\/\//i.test(v.url)) {
+                const nomFichier = v.name || "Ouvrir le fichier";
+
+                return `<a href="${echapperHTML(v.url)}"
+                    target="_blank"
+                    rel="noopener noreferrer">
+                    ${echapperHTML(nomFichier)}
+                </a>`;
+            }
+
+            if (v.value !== undefined) {
+                return afficherValeur(v.value);
+            }
+
+            return echapperHTML(JSON.stringify(v));
+        }
+
+        return echapperHTML(String(v));
+    }
+
+    // Organisation logique des métadonnées
+    const sections = [
+
+        {
+            titre: "Identification",
+            champs: [
+                ["No fiche", ["No Fiche", "No fiche"]],
+                ["No inventaire", ["No Inventaire", "no inv"]],
+                ["No cavité Gigon", ["No cavité Gigon", "no cavite Gigon"]],
+                ["No Gigon", ["No Gigon", "no Gigon"]],
+                ["CNS", ["CNS"]]
+            ]
+        },
+
+        {
+            titre: "Localisation et coordonnées",
+            champs: [
+                ["Commune", ["Commune nom"]],
+                ["Commune NE", ["Commune NE", "commune NE"]],
+                ["Commune CH", ["Commune CH", "commune CH"]],
+                ["Canton", ["Canton"]],
+                ["X MN95", ["X MN95"]],
+                ["Y MN95", ["Y MN95"]],
+                ["Altitude", ["Z", "z"]],
+                ["Précision des coordonnées", ["Précision coordonnées", "precision coordonnees"]]
+            ]
+        },
+
+        {
+            titre: "Caractéristiques de l'objet",
+            champs: [
+                ["Type d'objet", ["Type d'objet"]],
+                ["Autre type d'objet", ["Type d'objet autre"]],
+                ["Entrée", ["Entrée", "entree"]],
+                ["Année d'ajout", ["Années d'ajout", "Annee ajout objet"]]
+            ]
+        },
+
+        {
+            titre: "État et environnement",
+            champs: [
+                ["État des lieux", ["Etat des lieux"]],
+                ["Pollué ?", ["Pollué ?", "pollué ?"]],
+                ["Statut", ["Statut", "statut"]],
+                ["CANEPO", ["CANEPO"]],
+                ["Zone de protection des eaux", ["Zone de protection des eaux", "zone de protection des eaux"]],
+                ["Volume de déchets (m³)", ["Volume de déchets (m3)"]]
+            ]
+        },
+
+        {
+            titre: "Visites et observations",
+            champs: [
+                ["Date de visite", ["Date visite"]],
+                ["Texte de la fiche de visite", ["Texte fiche visite"]],
+                ["Mesure", ["Mesure"]],
+                ["Remarques", ["Remarques", "Remarque"]]
+            ]
+        },
+
+        {
+            titre: "Documentation et gestion",
+            champs: [
+                ["Photos", ["Photos"]],
+                ["Sélection 2026", ["Sélection 2026"]],
+                ["Propriété", ["Propriété"]],
+                ["Numéro de parcelle", ["Numéro de parcelle", "Numero de parcelle"]],
+                ["Qui", ["Qui"]],
+                ["Accompagnant.e.s", ["Accompagnant.e.s"]]
+            ]
+        }
+    ];
+
+    // Construction du tableau HTML
+    let tableau = "";
+
+    for (const section of sections) {
+
+        const lignes = section.champs
+            .map(([libelle, nomsChamps]) => {
+
+                const v = valeur(...nomsChamps);
+
+                if (v === null) {
+                    return "";
+                }
+
+                const contenu = afficherValeur(v);
+
+                if (!contenu) {
+                    return "";
+                }
+
+                return `
+                    <tr>
+                        <td>${echapperHTML(libelle)}</td>
+                        <td>${contenu}</td>
+                    </tr>
+                `;
+            })
+            .filter(Boolean)
+            .join("");
+
+        if (lignes) {
+            tableau += `
+                <tr class="patrimoine-popup-section">
+                    <td colspan="2">${echapperHTML(section.titre)}</td>
+                </tr>
+                ${lignes}
+            `;
+        }
+    }
 
     return `
         <div class="patrimoine-popup">
-            <h3>${echapperHTML(nom)}</h3>
 
-            <p><strong>No fiche :</strong>
-                ${echapperHTML(site["No fiche"] || "—")}
-            </p>
-
-            <p><strong>Type :</strong>
-                ${echapperHTML(type)}
-            </p>
-
-            <p><strong>État des lieux :</strong>
-                <span style="color:${couleursEtat[etat]}">
-                    ${echapperHTML(etat)}
+            <h3>
+                ${echapperHTML(nom)}
+                <span class="patrimoine-popup-date">
+                    — état au ${echapperHTML(dateActualisation)}
                 </span>
-            </p>
+            </h3>
 
-            <p><strong>Commune :</strong>
-                ${echapperHTML(site["Commune nom"] || "—")}
-            </p>
+            <table class="patrimoine-popup-table">
+                <tbody>
+                    ${tableau}
+                </tbody>
+            </table>
 
-            <p><strong>Canton :</strong>
-                ${echapperHTML(site["Canton"] || "—")}
-            </p>
-
-            <p><strong>Altitude :</strong>
-                ${echapperHTML(site["z"] ?? "—")}
-                ${site["z"] !== null && site["z"] !== undefined ? " m" : ""}
-            </p>
-
-            <p><strong>Coordonnées MN95 :</strong><br>
-                X : ${echapperHTML(site["X MN95"] ?? "—")}<br>
-                Y : ${echapperHTML(site["Y MN95"] ?? "—")}
-            </p>
         </div>
     `;
 }

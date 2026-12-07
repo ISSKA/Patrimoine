@@ -296,37 +296,90 @@ function creerPopup(site, type, etat) {
         `;
     });
 
+
 return `
     <div class="patrimoine-popup">
 
         <h3>${echapperHTML(nom)}</h3>
 
-        <div class="patrimoine-popup-controles">
-            <label>Hauteur :</label>
-            <select
-                onchange="
-                    this.closest('.patrimoine-popup')
-                        .querySelector('.patrimoine-popup-table-wrap')
-                        .style.height = this.value;
-                "
-            >
-                <option value="300px">Petite</option>
-                <option value="450px" selected>Moyenne</option>
-                <option value="600px">Grande</option>
-            </select>
+        <hr class="patrimoine-popup-separateur">
+
+        <div class="patrimoine-popup-actions">
+
+            <button type="button" class="patrimoine-popup-zoom">
+                <span class="patrimoine-popup-zoom-icone">⌕</span>
+                <span>Zoom sur l'objet</span>
+            </button>
+
+            <button type="button"
+                    class="patrimoine-popup-toggle"
+                    aria-label="Replier la fiche"
+                    title="Replier la fiche">
+                ⌃
+            </button>
+
         </div>
+
+        <hr class="patrimoine-popup-separateur">
 
         <div class="patrimoine-popup-table-wrap">
             <table class="patrimoine-popup-table">
-                <tbody>
-                    ${tableau}
-                </tbody>
+                <tbody>${tableau}</tbody>
             </table>
         </div>
 
     </div>
 `;
+
     
+function activerCommandesPopup(popup, map, latlng) {
+
+    const contenu = popup.querySelector(
+        ".patrimoine-popup-table-wrap"
+    );
+
+    const boutonToggle = popup.querySelector(
+        ".patrimoine-popup-toggle"
+    );
+
+    const boutonZoom = popup.querySelector(
+        ".patrimoine-popup-zoom"
+    );
+
+    if (!contenu || !boutonToggle || !boutonZoom) return;
+
+    // Fiche ouverte par défaut
+    contenu.classList.remove("patrimoine-popup-replie");
+
+    boutonToggle.textContent = "⌃";
+    boutonToggle.setAttribute("aria-label", "Replier la fiche");
+    boutonToggle.title = "Replier la fiche";
+
+    // Replier ou ouvrir la fiche
+    boutonToggle.addEventListener("click", function () {
+
+        const replie = contenu.classList.toggle(
+            "patrimoine-popup-replie"
+        );
+
+        boutonToggle.textContent = replie ? "⌄" : "⌃";
+
+        boutonToggle.setAttribute(
+            "aria-label",
+            replie ? "Ouvrir la fiche" : "Replier la fiche"
+        );
+
+        boutonToggle.title = replie
+            ? "Ouvrir la fiche"
+            : "Replier la fiche";
+    });
+
+    // Zoom sur l'objet
+    boutonZoom.addEventListener("click", function () {
+
+        map.setView(latlng, Math.max(map.getZoom(), 17));
+
+    });
 }
 
 
@@ -846,9 +899,15 @@ async function chargerPatrimoine() {
                 }
             );
 
-            marqueur.bindPopup(
-                creerPopup(site, type, etat)
-            );
+            marqueur.bindPopup(creerPopup(site, type, etat));
+            
+            marqueur.on("popupopen", function (e) {
+                activerCommandesPopup(
+                    e.popup.getElement(),
+                    map,
+                    marqueur.getLatLng()
+                );
+            });
 
             ajouterEtiquette(marqueur, nom);
 

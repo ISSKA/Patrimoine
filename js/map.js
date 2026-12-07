@@ -35,19 +35,6 @@ const relief = L.tileLayer.wms("https://wms.geo.admin.ch/", {
 
 fondCarte.addTo(map);
 
-L.control.layers(
-    {
-        "Carte nationale": fondCarte,
-        "Orthophoto": orthophoto,
-        "Relief": relief
-    },
-    null,
-    {
-        position: "topright",
-        collapsed: false
-    }
-).addTo(map);
-
 
 // ============================================================
 // 3. TYPES D'OBJETS ET LÉGENDE DES SYMBOLES
@@ -526,70 +513,161 @@ const controleFiltres = L.control({
 });
 
 controleFiltres.onAdd = function () {
-    const div = L.DomUtil.create(
-        "div",
-        "patrimoine-filtres leaflet-bar"
-    );
+
+    const div = L.DomUtil.create("div", "patrimoine-menu");
 
     div.innerHTML = `
-        <div class="patrimoine-filtres-entete">
-            <strong>Filtrer les sites</strong>
+        <button type="button"
+                class="patrimoine-menu-toggle"
+                aria-label="Ouvrir les couches et les filtres"
+                aria-expanded="false"
+                title="Couches et filtres">
 
-            <button type="button"
-                    class="patrimoine-toggle"
-                    aria-label="Afficher ou masquer les filtres">
-                −
-            </button>
-        </div>
+            <svg viewBox="0 0 24 24"
+                 width="25"
+                 height="25"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="1.8"
+                 stroke-linecap="round"
+                 stroke-linejoin="round">
+                <path d="M12 3 3 8l9 5 9-5-9-5z"/>
+                <path d="m3 12 9 5 9-5"/>
+                <path d="m3 16 9 5 9-5"/>
+            </svg>
 
-        <div class="patrimoine-filtres-contenu">
+        </button>
 
-            <!-- TYPES D'OBJETS -->
+        <div class="patrimoine-filtres patrimoine-menu-panneau"
+             style="display:none;">
 
-            <div class="patrimoine-section">
-                <strong>Types d'objets</strong>
-
-                <div class="patrimoine-actions">
-                    <button type="button" data-action="types-tout">
-                        Tout
-                    </button>
-
-                    <button type="button" data-action="types-aucun">
-                        Aucun
-                    </button>
-                </div>
-
-                <div class="patrimoine-options" id="liste-types"></div>
+            <div class="patrimoine-filtres-entete">
+                <strong>Couches et filtres</strong>
             </div>
 
+            <div class="patrimoine-filtres-contenu">
 
-            <!-- ÉTATS DES LIEUX -->
+                <!-- COUCHES CARTOGRAPHIQUES -->
 
-            <div class="patrimoine-section">
-                <strong>États des lieux</strong>
-
-                <div class="patrimoine-actions">
-                    <button type="button" data-action="etats-tout">
-                        Tout
-                    </button>
-
-                    <button type="button" data-action="etats-aucun">
-                        Aucun
-                    </button>
+                <div class="patrimoine-section">
+                    <strong>Fond cartographique</strong>
+                    <div class="patrimoine-options" id="liste-couches"></div>
                 </div>
 
-                <div class="patrimoine-options" id="liste-etats"></div>
-            </div>
+                <!-- TYPES D'OBJETS -->
 
+                <div class="patrimoine-section">
+                    <strong>Types d'objets</strong>
+
+                    <div class="patrimoine-actions">
+                        <button type="button" data-action="types-tout">
+                            Tout
+                        </button>
+
+                        <button type="button" data-action="types-aucun">
+                            Aucun
+                        </button>
+                    </div>
+
+                    <div class="patrimoine-options" id="liste-types"></div>
+                </div>
+
+                <!-- ÉTATS DES LIEUX -->
+
+                <div class="patrimoine-section">
+                    <strong>États des lieux</strong>
+
+                    <div class="patrimoine-actions">
+                        <button type="button" data-action="etats-tout">
+                            Tout
+                        </button>
+
+                        <button type="button" data-action="etats-aucun">
+                            Aucun
+                        </button>
+                    </div>
+
+                    <div class="patrimoine-options" id="liste-etats"></div>
+                </div>
+
+            </div>
         </div>
     `;
 
+    // OUVRIR / FERMER LE MENU COMMUN
+    const boutonMenu = div.querySelector(".patrimoine-menu-toggle");
+    const panneau = div.querySelector(".patrimoine-menu-panneau");
 
+    boutonMenu.addEventListener("click", () => {
+
+        const ouvert = panneau.style.display === "none";
+
+        panneau.style.display = ouvert ? "block" : "none";
+
+        boutonMenu.setAttribute("aria-expanded", ouvert);
+
+    });
+
+    // COUCHES CARTOGRAPHIQUES
+    const listeCouches = div.querySelector("#liste-couches");
+
+    const fondsCartographiques = [
+        ["Carte nationale", fondCarte],
+        ["Orthophoto", orthophoto],
+        ["Relief", relief]
+    ];
+
+    const nomGroupe = "fond-cartographique-" + L.stamp(map);
+
+    // Vérifier le fond actuellement actif
+    let fondActif = fondsCartographiques.find(
+        ([nom, couche]) => map.hasLayer(couche)
+    );
+
+    // Si aucun fond n'est actif, utiliser la carte nationale
+    if (!fondActif) {
+        map.addLayer(fondCarte);
+    }
+
+    fondsCartographiques.forEach(([nom, couche]) => {
+
+        const label = document.createElement("label");
+        label.className = "patrimoine-checkbox";
+
+        const radio = document.createElement("input");
+        radio.type = "radio";
+        radio.name = nomGroupe;
+        radio.value = nom;
+        radio.checked = map.hasLayer(couche);
+
+        radio.addEventListener("change", () => {
+
+            if (!radio.checked) return;
+
+            fondsCartographiques.forEach(([nomFond, autreCouche]) => {
+                if (map.hasLayer(autreCouche)) {
+                    map.removeLayer(autreCouche);
+                }
+            });
+
+            map.addLayer(couche);
+        });
+
+        const texte = document.createElement("span");
+        texte.textContent = nom;
+
+        label.appendChild(radio);
+        label.appendChild(texte);
+
+        listeCouches.appendChild(label);
+    });
+
+    // CASES À COCHER DES TYPES AVEC SYMBOLES
     const listeTypes = div.querySelector("#liste-types");
     const listeEtats = div.querySelector("#liste-etats");
 
-    // CASES À COCHER DES TYPES AVEC SYMBOLES
     typesObjets.forEach(type => {
+
         const label = document.createElement("label");
         label.className = "patrimoine-checkbox";
 
@@ -603,6 +681,7 @@ controleFiltres.onAdd = function () {
         checkbox.value = type;
 
         checkbox.addEventListener("change", () => {
+
             if (checkbox.checked) {
                 typesSelectionnes.add(type);
             } else {
@@ -624,6 +703,7 @@ controleFiltres.onAdd = function () {
 
     // CASES À COCHER DES ÉTATS AVEC PASTILLES DE COULEUR
     etatsLieux.forEach(etat => {
+
         const label = document.createElement("label");
         label.className = "patrimoine-checkbox";
 
@@ -633,6 +713,7 @@ controleFiltres.onAdd = function () {
         checkbox.value = etat;
 
         checkbox.addEventListener("change", () => {
+
             if (checkbox.checked) {
                 etatsSelectionnes.add(etat);
             } else {
@@ -668,7 +749,6 @@ controleFiltres.onAdd = function () {
             appliquerFiltres();
         });
 
-
     div.querySelector('[data-action="types-aucun"]')
         .addEventListener("click", () => {
 
@@ -690,7 +770,6 @@ controleFiltres.onAdd = function () {
             appliquerFiltres();
         });
 
-
     div.querySelector('[data-action="etats-aucun"]')
         .addEventListener("click", () => {
 
@@ -700,25 +779,7 @@ controleFiltres.onAdd = function () {
             appliquerFiltres();
         });
 
-    // OUVRIR / FERMER LE PANNEAU
-    const contenu = div.querySelector(
-        ".patrimoine-filtres-contenu"
-    );
-
-    const boutonToggle = div.querySelector(
-        ".patrimoine-toggle"
-    );
-
-    boutonToggle.addEventListener("click", () => {
-
-        const ferme = contenu.style.display === "none";
-
-        contenu.style.display = ferme ? "block" : "none";
-
-        boutonToggle.textContent = ferme ? "−" : "+";
-    });
-
-    // EMPÊCHER LES INTERACTIONS AVEC LA CARTE
+    // Empêcher les interactions avec la carte
     L.DomEvent.disableClickPropagation(div);
     L.DomEvent.disableScrollPropagation(div);
 
@@ -737,9 +798,9 @@ function mettreAJourCases(div) {
     });
 }
 
-// AJOUTER LE PANNEAU À LA CARTE
-controleFiltres.addTo(map);
 
+// Ajouter le menu commun à la carte
+controleFiltres.addTo(map);
 
 // ============================================================
 // 16. CHARGEMENT DES DONNÉES BASEROW

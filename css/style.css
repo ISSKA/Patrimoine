@@ -433,7 +433,7 @@ main {
 
 /* Zone du tableau */
 .patrimoine-popup-table-wrap {
-    max-height: 450px;
+    max-height: 425px;
     overflow-y: auto;
     overflow-x: hidden;
 }

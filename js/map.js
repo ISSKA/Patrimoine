@@ -59,7 +59,6 @@ const typesObjets = [
     "Cavité",
     "Combe",
     "Doline",
-    "Combe / doline",
     "Galerie artificielle",
     "Lapiaz",
     "Mine"
@@ -71,7 +70,6 @@ const symbolesType = {
     "Cavité": "◉",
     "Combe": "∪",
     "Doline": "⊙",
-    "Combe / doline": "⊙",
     "Galerie artificielle": "═",
     "Lapiaz": "╱",
     "Mine": "⚒"
@@ -414,7 +412,7 @@ map.on("zoomend moveend resize", actualiserEtiquettes);
 
 
 // ============================================================
-// 15. FENÊTRE DE FILTRAGE AVEC LÉGENDE INTÉGRÉE
+// 15. FENÊTRE DE FILTRAGE AVEC SYMBOLES ET COULEURS
 // ============================================================
 
 const controleFiltres = L.control({
@@ -430,6 +428,7 @@ controleFiltres.onAdd = function () {
     div.innerHTML = `
         <div class="patrimoine-filtres-entete">
             <strong>Filtrer les sites</strong>
+
             <button type="button"
                     class="patrimoine-toggle"
                     aria-label="Afficher ou masquer les filtres">
@@ -439,6 +438,8 @@ controleFiltres.onAdd = function () {
 
         <div class="patrimoine-filtres-contenu">
 
+            <!-- TYPES D'OBJETS -->
+
             <div class="patrimoine-section">
                 <strong>Types d'objets</strong>
 
@@ -446,6 +447,7 @@ controleFiltres.onAdd = function () {
                     <button type="button" data-action="types-tout">
                         Tout
                     </button>
+
                     <button type="button" data-action="types-aucun">
                         Aucun
                     </button>
@@ -454,6 +456,9 @@ controleFiltres.onAdd = function () {
                 <div class="patrimoine-options" id="liste-types"></div>
             </div>
 
+
+            <!-- ÉTATS DES LIEUX -->
+
             <div class="patrimoine-section">
                 <strong>États des lieux</strong>
 
@@ -461,6 +466,7 @@ controleFiltres.onAdd = function () {
                     <button type="button" data-action="etats-tout">
                         Tout
                     </button>
+
                     <button type="button" data-action="etats-aucun">
                         Aucun
                     </button>
@@ -469,20 +475,8 @@ controleFiltres.onAdd = function () {
                 <div class="patrimoine-options" id="liste-etats"></div>
             </div>
 
-            <div class="patrimoine-section patrimoine-legende">
-                <strong>Légende des symboles</strong>
 
-                <div class="patrimoine-legende-liste">
-                    ${typesObjets.map(type => `
-                        <div class="patrimoine-legende-ligne">
-                            <span class="patrimoine-legende-symbole">
-                                ${symbolesType[type]}
-                            </span>
-                            <span>${type}</span>
-                        </div>
-                    `).join("")}
-                </div>
-            </div>
+            <!-- LÉGENDE DES COULEURS -->
 
             <div class="patrimoine-section patrimoine-legende">
                 <strong>Légende des couleurs</strong>
@@ -491,8 +485,9 @@ controleFiltres.onAdd = function () {
                     ${etatsLieux.map(etat => `
                         <div class="patrimoine-legende-ligne">
                             <span class="patrimoine-legende-couleur"
-                                  style="background:${couleursEtat[etat]}">
+                                  style="background-color:${couleursEtat[etat]}">
                             </span>
+
                             <span>${etat}</span>
                         </div>
                     `).join("")}
@@ -502,13 +497,18 @@ controleFiltres.onAdd = function () {
         </div>
     `;
 
+
     const listeTypes = div.querySelector("#liste-types");
     const listeEtats = div.querySelector("#liste-etats");
 
-    // Cases à cocher des types.
+    // CASES À COCHER DES TYPES AVEC SYMBOLES
     typesObjets.forEach(type => {
         const label = document.createElement("label");
         label.className = "patrimoine-checkbox";
+
+        const symbole = document.createElement("span");
+        symbole.className = "patrimoine-legende-symbole";
+        symbole.textContent = symbolesType[type] || "●";
 
         const checkbox = document.createElement("input");
         checkbox.type = "checkbox";
@@ -528,12 +528,14 @@ controleFiltres.onAdd = function () {
         const texte = document.createElement("span");
         texte.textContent = type;
 
+        label.appendChild(symbole);
         label.appendChild(checkbox);
         label.appendChild(texte);
+
         listeTypes.appendChild(label);
     });
 
-    // Cases à cocher des états.
+    // CASES À COCHER DES ÉTATS AVEC PASTILLES DE COULEUR
     etatsLieux.forEach(etat => {
         const label = document.createElement("label");
         label.className = "patrimoine-checkbox";
@@ -563,60 +565,82 @@ controleFiltres.onAdd = function () {
         label.appendChild(checkbox);
         label.appendChild(pastille);
         label.appendChild(texte);
+
         listeEtats.appendChild(label);
     });
 
-    // Boutons Tout / Aucun.
+    // BOUTONS TOUT / AUCUN POUR LES TYPES
     div.querySelector('[data-action="types-tout"]')
         .addEventListener("click", () => {
-            typesObjets.forEach(type => typesSelectionnes.add(type));
+
+            typesObjets.forEach(type => {
+                typesSelectionnes.add(type);
+            });
+
             mettreAJourCases(div);
             appliquerFiltres();
         });
+
 
     div.querySelector('[data-action="types-aucun"]')
         .addEventListener("click", () => {
+
             typesSelectionnes.clear();
+
             mettreAJourCases(div);
             appliquerFiltres();
         });
 
+    // BOUTONS TOUT / AUCUN POUR LES ÉTATS
     div.querySelector('[data-action="etats-tout"]')
         .addEventListener("click", () => {
-            etatsLieux.forEach(etat => etatsSelectionnes.add(etat));
+
+            etatsLieux.forEach(etat => {
+                etatsSelectionnes.add(etat);
+            });
+
             mettreAJourCases(div);
             appliquerFiltres();
         });
+
 
     div.querySelector('[data-action="etats-aucun"]')
         .addEventListener("click", () => {
+
             etatsSelectionnes.clear();
+
             mettreAJourCases(div);
             appliquerFiltres();
         });
 
-    // Ouvrir / fermer le panneau.
-    const contenu = div.querySelector(".patrimoine-filtres-contenu");
-    const boutonToggle = div.querySelector(".patrimoine-toggle");
+    // OUVRIR / FERMER LE PANNEAU
+    const contenu = div.querySelector(
+        ".patrimoine-filtres-contenu"
+    );
+
+    const boutonToggle = div.querySelector(
+        ".patrimoine-toggle"
+    );
 
     boutonToggle.addEventListener("click", () => {
+
         const ferme = contenu.style.display === "none";
 
         contenu.style.display = ferme ? "block" : "none";
+
         boutonToggle.textContent = ferme ? "−" : "+";
     });
 
-    // Empêcher les clics et le défilement de se transmettre à la carte.
+    // EMPÊCHER LES INTERACTIONS AVEC LA CARTE
     L.DomEvent.disableClickPropagation(div);
     L.DomEvent.disableScrollPropagation(div);
 
     return div;
 };
 
-
-// Met à jour les cases à cocher après Tout / Aucun.
-
+// METTRE À JOUR LES CASES APRÈS TOUT / AUCUN
 function mettreAJourCases(div) {
+
     div.querySelectorAll("#liste-types input").forEach(checkbox => {
         checkbox.checked = typesSelectionnes.has(checkbox.value);
     });
@@ -626,6 +650,7 @@ function mettreAJourCases(div) {
     });
 }
 
+// AJOUTER LE PANNEAU À LA CARTE
 controleFiltres.addTo(map);
 
 

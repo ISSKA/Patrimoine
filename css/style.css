@@ -14,7 +14,9 @@ body {
     font-family: Arial, Helvetica, sans-serif;
 }
 
-/* En-tête */
+/* =====================================
+   EN-TÊTE
+   ===================================== */
 
 #header {
     height: 76px;
@@ -35,14 +37,18 @@ body {
     color: #d6e0e8;
 }
 
-/* Zone principale */
+/* =====================================
+   ZONE PRINCIPALE
+   ===================================== */
 
 main {
     height: calc(100% - 76px);
     width: 100%;
 }
 
-/* Carte */
+/* =====================================
+   CARTE
+   ===================================== */
 
 #map {
     width: 100%;
@@ -57,42 +63,11 @@ main {
 }
 
 
-/* Marqueurs Patrimoine */
-.patrimoine-marker {
-    background: transparent;
-    border: none;
-}
-
-/* Fenêtres d'information */
-.patrimoine-popup h3 {
-    margin: 0 0 10px;
-    font-size: 16px;
-}
-
-.patrimoine-popup table {
-    border-collapse: collapse;
-    width: 100%;
-}
-
-.patrimoine-popup th,
-.patrimoine-popup td {
-    padding: 5px 8px;
-    border-bottom: 1px solid #ddd;
-    text-align: left;
-    font-size: 12px;
-}
-
-.patrimoine-popup th {
-    font-weight: bold;
-    white-space: nowrap;
-}
-
-
 /* ==========================================
    SYMBOLES PATRIMOINE
    ========================================== */
 
-.patrimoine-marker {
+.patrimoine-marqueur {
     background: transparent;
     border: none;
 }
@@ -101,30 +76,39 @@ main {
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 26px;
-    height: 30px;
+
+    width: 28px;
+    height: 28px;
+
     font-family: "DejaVu Sans", Arial, sans-serif;
     font-size: 23px;
     font-weight: bold;
     line-height: 1;
+
     -webkit-text-stroke: 1px white;
     paint-order: stroke fill;
-    filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.35));
+
+    filter: drop-shadow(
+        0 1px 1px rgba(0, 0, 0, 0.35)
+    );
 }
 
+
 /* ==========================================
-   ETIQUETTES DES SITES
+   ÉTIQUETTES DES SITES
    ========================================== */
 
 .patrimoine-etiquette {
     background: transparent !important;
     border: none !important;
     box-shadow: none !important;
+
     color: #222;
     font-size: 11px;
     font-weight: 600;
     text-align: center;
     white-space: nowrap;
+
     padding: 0;
     margin: 0;
 
@@ -140,86 +124,205 @@ main {
     display: none !important;
 }
 
+
 /* ==========================================
    PANNEAU DES FILTRES
    ========================================== */
 
 .patrimoine-filtres {
+    width: 245px;
+    max-height: 75vh;
+
     background: white;
+    color: #333;
+
     border: 1px solid #bbb;
     border-radius: 5px;
-    padding: 9px 11px;
-    width: 225px;
-    max-height: 65vh;
-    overflow-y: auto;
-    box-shadow: 0 1px 5px rgba(0, 0, 0, 0.25);
-    color: #222;
+
+    box-shadow: 0 1px 5px rgba(0, 0, 0, 0.35);
+
+    overflow: hidden;
+
     font-family: Arial, sans-serif;
-    font-size: 12px;
+    font-size: 13px;
 }
 
-.patrimoine-filtres-titre {
+/* En-tête du panneau */
+
+.patrimoine-filtres-entete {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    font-size: 13px;
-    margin-bottom: 7px;
+
+    padding: 10px 12px;
+
+    background: #f1f1f1;
+    border-bottom: 1px solid #ddd;
+
+    font-size: 14px;
 }
 
-.patrimoine-filtres-toggle {
-    border: 1px solid #bbb;
+/* Bouton ouvrir / fermer */
+
+.patrimoine-toggle {
+    border: 1px solid #ccc;
+    background: white;
     border-radius: 3px;
-    background: #f5f5f5;
-    cursor: pointer;
-    font-size: 16px;
+
     width: 25px;
-    height: 23px;
-}
+    height: 25px;
 
-.patrimoine-filtres fieldset {
-    border: 1px solid #ddd;
-    border-radius: 4px;
-    margin: 7px 0;
-    padding: 6px 8px;
-}
+    font-size: 18px;
+    line-height: 20px;
 
-.patrimoine-filtres legend {
-    font-weight: bold;
-    padding: 0 4px;
-}
-
-.patrimoine-filtre-ligne {
-    display: flex;
-    align-items: center;
-    gap: 7px;
-    padding: 3px 0;
     cursor: pointer;
 }
 
-.patrimoine-filtre-ligne input {
-    margin: 0;
-    cursor: pointer;
+.patrimoine-toggle:hover {
+    background: #e5e5e5;
 }
+
+/* Contenu du panneau */
+
+.patrimoine-filtres-contenu {
+    padding: 9px 12px;
+
+    max-height: calc(75vh - 45px);
+    overflow-y: auto;
+}
+
+
+/* ==========================================
+   SECTIONS DES FILTRES
+   ========================================== */
+
+.patrimoine-section {
+    margin-bottom: 13px;
+}
+
+.patrimoine-section > strong {
+    display: block;
+
+    padding-bottom: 5px;
+    margin-bottom: 5px;
+
+    border-bottom: 1px solid #e5e5e5;
+
+    font-size: 13px;
+}
+
+/* Boutons Tout / Aucun */
 
 .patrimoine-actions {
     display: flex;
     gap: 6px;
-    margin-bottom: 5px;
+    margin-bottom: 6px;
 }
 
 .patrimoine-actions button {
+    background: #f2f2f2;
     border: 1px solid #ccc;
     border-radius: 3px;
-    background: #f5f5f5;
-    padding: 3px 7px;
+
+    padding: 3px 8px;
+
     font-size: 11px;
     cursor: pointer;
 }
 
-.patrimoine-actions button:hover,
-.patrimoine-filtres-toggle:hover {
-    background: #e5e5e5;
+.patrimoine-actions button:hover {
+    background: #e2e2e2;
 }
+
+/* Liste des cases à cocher */
+
+.patrimoine-options {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.patrimoine-checkbox {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+
+    cursor: pointer;
+    line-height: 18px;
+}
+
+.patrimoine-checkbox input {
+    margin: 0;
+    cursor: pointer;
+}
+
+
+/* ==========================================
+   LÉGENDE DES SYMBOLES
+   ========================================== */
+
+.patrimoine-legende {
+    padding-top: 5px;
+}
+
+.patrimoine-legende-liste {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.patrimoine-legende-ligne {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+
+    min-height: 18px;
+}
+
+/* Symbole correspondant au type d'objet */
+
+.patrimoine-legende-symbole {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 22px;
+    flex: 0 0 22px;
+
+    font-size: 17px;
+    font-weight: bold;
+}
+
+/* ==========================================
+   LÉGENDE DES COULEURS
+   ========================================== */
+
+/* Pastille dans la liste des filtres */
+
+.patrimoine-pastille {
+    display: inline-block;
+
+    flex: 0 0 11px;
+    width: 11px;
+    height: 11px;
+
+    border-radius: 50%;
+    border: 1px solid rgba(0, 0, 0, 0.25);
+}
+
+/* Pastille dans la légende */
+
+.patrimoine-legende-couleur {
+    display: inline-block;
+
+    width: 14px;
+    height: 14px;
+    flex: 0 0 14px;
+
+    border-radius: 50%;
+    border: 1px solid rgba(0, 0, 0, 0.25);
+}
+
 
 /* ==========================================
    POPUP DES FICHES
@@ -228,6 +331,11 @@ main {
 .patrimoine-popup h3 {
     margin: 0 0 10px;
     font-size: 16px;
+}
+
+.patrimoine-popup p {
+    margin: 5px 0;
+    line-height: 1.4;
 }
 
 .patrimoine-popup table {
@@ -239,6 +347,7 @@ main {
 .patrimoine-popup td {
     padding: 5px 8px;
     border-bottom: 1px solid #ddd;
+
     text-align: left;
     font-size: 12px;
 }
@@ -246,4 +355,24 @@ main {
 .patrimoine-popup th {
     font-weight: bold;
     white-space: nowrap;
+}
+
+
+/* ==========================================
+   AFFICHAGE SUR PETITS ÉCRANS
+   ========================================== */
+
+@media (max-width: 600px) {
+    .patrimoine-filtres {
+        width: 215px;
+        max-height: 65vh;
+    }
+
+    .patrimoine-filtres-contenu {
+        max-height: calc(65vh - 45px);
+    }
+
+    .patrimoine-etiquette {
+        font-size: 10px;
+    }
 }

@@ -475,25 +475,6 @@ controleFiltres.onAdd = function () {
                 <div class="patrimoine-options" id="liste-etats"></div>
             </div>
 
-
-            <!-- LÉGENDE DES COULEURS -->
-
-            <div class="patrimoine-section patrimoine-legende">
-                <strong>Légende des couleurs</strong>
-
-                <div class="patrimoine-legende-liste">
-                    ${etatsLieux.map(etat => `
-                        <div class="patrimoine-legende-ligne">
-                            <span class="patrimoine-legende-couleur"
-                                  style="background-color:${couleursEtat[etat]}">
-                            </span>
-
-                            <span>${etat}</span>
-                        </div>
-                    `).join("")}
-                </div>
-            </div>
-
         </div>
     `;
 

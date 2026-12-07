@@ -198,17 +198,6 @@ function creerPopup(site, type, etat) {
 
     const nom = site["Nom"] || "Site sans nom";
 
-    // Format de la date de dernière actualisation
-    let dateActualisation = "date inconnue";
-
-    if (site["date_actualisation"]) {
-        const date = new Date(site["date_actualisation"]);
-
-        if (!isNaN(date.getTime())) {
-            dateActualisation = date.toLocaleDateString("fr-CH");
-        }
-    }
-
     // Recherche d'un champ sous plusieurs noms possibles
     function valeur(...noms) {
         for (const nomChamp of noms) {
@@ -255,128 +244,75 @@ function creerPopup(site, type, etat) {
         return echapperHTML(String(v));
     }
 
-    // Organisation logique des métadonnées
-    const sections = [
+    // Toutes les métadonnées, dans un ordre logique
+    const champs = [
 
-        {
-            titre: "Identification",
-            champs: [
-                ["No fiche", ["No Fiche", "No fiche"]],
-                ["No inventaire", ["No Inventaire", "no inv"]],
-                ["No cavité Gigon", ["No cavité Gigon", "no cavite Gigon"]],
-                ["No Gigon", ["No Gigon", "no Gigon"]],
-                ["CNS", ["CNS"]]
-            ]
-        },
+        // Identification
+        ["No fiche", ["No Fiche", "No fiche"]],
+        ["No inventaire", ["No Inventaire", "no inv"]],
+        ["No cavité Gigon", ["No cavité Gigon", "no cavite Gigon"]],
+        ["No Gigon", ["No Gigon", "no Gigon"]],
+        ["CNS", ["CNS"]],
 
-        {
-            titre: "Localisation et coordonnées",
-            champs: [
-                ["Commune", ["Commune nom"]],
-                ["Commune NE", ["Commune NE", "commune NE"]],
-                ["Commune CH", ["Commune CH", "commune CH"]],
-                ["Canton", ["Canton"]],
-                ["X MN95", ["X MN95"]],
-                ["Y MN95", ["Y MN95"]],
-                ["Altitude", ["Z", "z"]],
-                ["Précision des coordonnées", ["Précision coordonnées", "precision coordonnees"]]
-            ]
-        },
+        // Localisation
+        ["Commune", ["Commune nom"]],
+        ["Commune NE", ["Commune NE", "commune NE"]],
+        ["Commune CH", ["Commune CH", "commune CH"]],
+        ["Canton", ["Canton"]],
+        ["X MN95", ["X MN95"]],
+        ["Y MN95", ["Y MN95"]],
+        ["Altitude (m)", ["Z", "z"]],
+        ["Précision des coordonnées", ["Précision coordonnées", "precision coordonnees"]],
 
-        {
-            titre: "Caractéristiques de l'objet",
-            champs: [
-                ["Type d'objet", ["Type d'objet"]],
-                ["Autre type d'objet", ["Type d'objet autre"]],
-                ["Entrée", ["Entrée", "entree"]],
-                ["Année d'ajout", ["Années d'ajout", "Annee ajout objet"]]
-            ]
-        },
+        // Caractéristiques
+        ["Type d'objet", ["Type d'objet"]],
+        ["Autre type d'objet", ["Type d'objet autre"]],
+        ["Entrée", ["Entrée", "entree"]],
+        ["Année(s) d'ajout", ["Années d'ajout", "Annee ajout objet"]],
 
-        {
-            titre: "État et environnement",
-            champs: [
-                ["État des lieux", ["Etat des lieux"]],
-                ["Pollué ?", ["Pollué ?", "pollué ?"]],
-                ["Statut", ["Statut", "statut"]],
-                ["CANEPO", ["CANEPO"]],
-                ["Zone de protection des eaux", ["Zone de protection des eaux", "zone de protection des eaux"]],
-                ["Volume de déchets (m³)", ["Volume de déchets (m3)"]]
-            ]
-        },
+        // État et environnement
+        ["État des lieux", ["Etat des lieux"]],
+        ["Pollué ?", ["Pollué ?", "pollué ?"]],
+        ["Statut", ["Statut", "statut"]],
+        ["CANEPO", ["CANEPO"]],
+        ["Zone de protection des eaux", ["Zone de protection des eaux", "zone de protection des eaux"]],
+        ["Volume de déchets (m³)", ["Volume de déchets (m3)"]],
 
-        {
-            titre: "Visites et observations",
-            champs: [
-                ["Date de visite", ["Date visite"]],
-                ["Texte de la fiche de visite", ["Texte fiche visite"]],
-                ["Mesure", ["Mesure"]],
-                ["Remarques", ["Remarques", "Remarque"]]
-            ]
-        },
+        // Visites et observations
+        ["Date de visite", ["Date visite"]],
+        ["Texte de la fiche de visite", ["Texte fiche visite"]],
+        ["Mesure", ["Mesure"]],
+        ["Remarques", ["Remarques", "Remarque"]],
 
-        {
-            titre: "Documentation et gestion",
-            champs: [
-                ["Photos", ["Photos"]],
-                ["Sélection 2026", ["Sélection 2026"]],
-                ["Propriété", ["Propriété"]],
-                ["Numéro de parcelle", ["Numéro de parcelle", "Numero de parcelle"]],
-                ["Qui", ["Qui"]],
-                ["Accompagnant.e.s", ["Accompagnant.e.s"]]
-            ]
-        }
+        // Documentation et gestion
+        ["Photos", ["Photos"]],
+        ["Sélection 2026", ["Sélection 2026"]],
+        ["Propriété", ["Propriété"]],
+        ["Numéro de parcelle", ["Numéro de parcelle", "Numero de parcelle"]],
+        ["Qui", ["Qui"]],
+        ["Accompagnant.e.s", ["Accompagnant.e.s"]]
     ];
 
     // Construction du tableau HTML
     let tableau = "";
 
-    for (const section of sections) {
+    champs.forEach(([libelle, nomsChamps], index) => {
 
-        const lignes = section.champs
-            .map(([libelle, nomsChamps]) => {
+        const v = valeur(...nomsChamps);
+        const contenu = afficherValeur(v);
 
-                const v = valeur(...nomsChamps);
-
-                if (v === null) {
-                    return "";
-                }
-
-                const contenu = afficherValeur(v);
-
-                if (!contenu) {
-                    return "";
-                }
-
-                return `
-                    <tr>
-                        <td>${echapperHTML(libelle)}</td>
-                        <td>${contenu}</td>
-                    </tr>
-                `;
-            })
-            .filter(Boolean)
-            .join("");
-
-        if (lignes) {
-            tableau += `
-                <tr class="patrimoine-popup-section">
-                    <td colspan="2">${echapperHTML(section.titre)}</td>
-                </tr>
-                ${lignes}
-            `;
-        }
-    }
+        tableau += `
+            <tr class="${index % 2 === 0 ? "patrimoine-popup-pair" : "patrimoine-popup-impair"}">
+                <td>${echapperHTML(libelle)}</td>
+                <td>${contenu}</td>
+            </tr>
+        `;
+    });
 
     return `
         <div class="patrimoine-popup">
 
-            <h3>
-                ${echapperHTML(nom)}
-                <span class="patrimoine-popup-date">
-                    — état au ${echapperHTML(dateActualisation)}
-                </span>
-            </h3>
+            <h3>${echapperHTML(nom)}</h3>
 
             <table class="patrimoine-popup-table">
                 <tbody>

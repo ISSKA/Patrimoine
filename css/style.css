@@ -354,11 +354,11 @@ main {
 }
 
 /* Alternance des lignes */
-.patrimoine-popup-table tr:not(.patrimoine-popup-section):nth-child(even) {
+.patrimoine-popup-table .patrimoine-popup-pair {
     background: #f0f0f0;
 }
 
-.patrimoine-popup-table tr:not(.patrimoine-popup-section):nth-child(odd) {
+.patrimoine-popup-table .patrimoine-popup-impair {
     background: #fff;
 }
 

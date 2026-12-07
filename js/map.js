@@ -1,54 +1,57 @@
-/* ==========================================
-   PATRIMOINE ISSKA - CARTE INTERACTIVE
-   ========================================== */
 
-// ------------------------------------------
-// 1. Initialisation
-// ------------------------------------------
+// ============================================================
+// 1. INITIALISATION DE LA CARTE
+// ============================================================
 
-const map = L.map("map").setView([46.8, 8.2], 8);
+const map = L.map("map").setView([46.85, 8.2], 8);
 
-// ------------------------------------------
-// 2. Fonds Swisstopo
-// ------------------------------------------
+// ============================================================
+// 2. COUCHES SWISSTOPO
+// ============================================================
 
-const fondNational = L.tileLayer.wms("https://wms.geo.admin.ch/", {
+const fondCarte = L.tileLayer.wms("https://wms.geo.admin.ch/", {
     layers: "ch.swisstopo.pixelkarte-farbe",
-    format: "image/png",
-    transparent: true,
+    format: "image/jpeg",
+    transparent: false,
+    version: "1.3.0",
     attribution: "© swisstopo"
 });
 
-const fondAerien = L.tileLayer.wms("https://wms.geo.admin.ch/", {
+const orthophoto = L.tileLayer.wms("https://wms.geo.admin.ch/", {
     layers: "ch.swisstopo.swissimage",
-    format: "image/png",
-    transparent: true,
+    format: "image/jpeg",
+    transparent: false,
+    version: "1.3.0",
     attribution: "© swisstopo"
 });
 
-const fondRelief = L.tileLayer.wms("https://wms.geo.admin.ch/", {
+const relief = L.tileLayer.wms("https://wms.geo.admin.ch/", {
     layers: "ch.swisstopo.swissalti3d-reliefschattierung",
     format: "image/png",
     transparent: true,
+    version: "1.3.0",
     attribution: "© swisstopo"
 });
 
-fondNational.addTo(map);
+fondCarte.addTo(map);
 
-// Le sélecteur des fonds est ajouté en premier.
-// Le panneau des filtres sera donc placé juste en dessous.
-L.control.layers({
-    "Carte nationale": fondNational,
-    "Vue aérienne": fondAerien,
-    "Relief": fondRelief
-}, null, {
-    collapsed: false
-}).addTo(map);
+L.control.layers(
+    {
+        "Carte nationale": fondCarte,
+        "Orthophoto": orthophoto,
+        "Relief": relief
+    },
+    null,
+    {
+        position: "topright",
+        collapsed: false
+    }
+).addTo(map);
 
 
-// ------------------------------------------
-// 3. Catégories et symbologie
-// ------------------------------------------
+// ============================================================
+// 3. TYPES D'OBJETS ET LÉGENDE DES SYMBOLES
+// ============================================================
 
 const typesObjets = [
     "Autre",
@@ -56,11 +59,28 @@ const typesObjets = [
     "Cavité",
     "Combe",
     "Doline",
+    "Combe / doline",
     "Galerie artificielle",
     "Lapiaz",
-    "Mine",
-    "Combe / doline"
+    "Mine"
 ];
+
+const symbolesType = {
+    "Autre": "●",
+    "Carrière": "■",
+    "Cavité": "◉",
+    "Combe": "∪",
+    "Doline": "⊙",
+    "Combe / doline": "⊙",
+    "Galerie artificielle": "═",
+    "Lapiaz": "╱",
+    "Mine": "⚒"
+};
+
+
+// ============================================================
+// 4. ÉTATS DES LIEUX ET LÉGENDE DES COULEURS
+// ============================================================
 
 const etatsLieux = [
     "Comblé",
@@ -71,7 +91,6 @@ const etatsLieux = [
     "Très pollué"
 ];
 
-// Couleurs selon l'état des lieux
 const couleursEtat = {
     "Comblé": "#795548",
     "Inconnu": "#64748B",
@@ -81,411 +100,627 @@ const couleursEtat = {
     "Très pollué": "#C62828"
 };
 
-// Symboles selon le type d'objet
-const symbolesType = {
-    "Autre": "●",
-    "Carrière": "■",
-    "Cavité": "◉",
-    "Combe": "∪",
-    "Doline": "⊙",
-    "Galerie artificielle": "═",
-    "Lapiaz": "╱",
-    "Mine": "⚒",
-};
 
-
-// ------------------------------------------
-// 4. Normalisation des valeurs Baserow
-// ------------------------------------------
+// ============================================================
+// 5. NORMALISATION DES TEXTES
+// ============================================================
 
 function normaliser(texte) {
     return String(texte || "")
-        .trim()
-        .toLocaleLowerCase("fr")
         .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "");
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .trim();
 }
 
-function determinerType(valeur) {
-    const type = normaliser(valeur);
 
-    if (type.includes("carriere")) return "Carrière";
-    if (type.includes("cavite")) return "Cavité";
-    if (type.includes("galerie")) return "Galerie artificielle";
-    if (type.includes("lapiaz")) return "Lapiaz";
-    if (type.includes("mine")) return "Mine";
-    if (type.includes("doline") && type.includes("combe")) {
-        return "Combe / doline";
-    }
-    if (type.includes("doline")) return "Doline";
-    if (type.includes("combe")) return "Combe";
+// ============================================================
+// 6. DÉTERMINER LE TYPE D'OBJET
+// ============================================================
+
+function determinerType(site) {
+    const type = normaliser(site["Type d'objet"]);
+    const autre = normaliser(site["Type d'objet autre"]);
+    const texte = type + " " + autre;
+
+    if (texte.includes("carriere")) return "Carrière";
+    if (texte.includes("cavite")) return "Cavité";
+    if (texte.includes("galerie")) return "Galerie artificielle";
+    if (texte.includes("lapiaz")) return "Lapiaz";
+    if (texte.includes("mine")) return "Mine";
+    if (texte.includes("doline")) return "Doline";
+    if (texte.includes("combe")) return "Combe";
 
     return "Autre";
 }
 
-function determinerEtat(valeur) {
-    const etat = normaliser(valeur);
 
-    if (etat === "comble") return "Comblé";
-    if (etat === "inconnu") return "Inconnu";
-    if (etat === "peu pollue") return "Peu pollué";
-    if (etat === "pollue") return "Pollué";
-    if (etat === "propre") return "Propre";
-    if (etat === "tres pollue") return "Très pollué";
+// ============================================================
+// 7. DÉTERMINER L'ÉTAT DES LIEUX
+// ============================================================
+
+function determinerEtat(site) {
+    const valeur = normaliser(site["Etat des lieux"]);
+
+    if (valeur.includes("comble")) return "Comblé";
+    if (valeur.includes("tres pollue")) return "Très pollué";
+    if (valeur.includes("peu pollue")) return "Peu pollué";
+    if (valeur.includes("pollue")) return "Pollué";
+    if (valeur.includes("propre")) return "Propre";
 
     return "Inconnu";
 }
 
 
-// ------------------------------------------
-// 5. Création des marqueurs
-// ------------------------------------------
+// ============================================================
+// 8. CRÉATION DES SYMBOLES SUR LA CARTE
+// ============================================================
 
 function creerIcone(site) {
-    const type = determinerType(site["Type d'objet"]);
-    const etat = determinerEtat(site["Etat des lieux"]);
+    const type = determinerType(site);
+    const etat = determinerEtat(site);
 
     const symbole = symbolesType[type] || "●";
     const couleur = couleursEtat[etat] || couleursEtat["Inconnu"];
 
     return L.divIcon({
-        className: "patrimoine-marker",
+        className: "patrimoine-marqueur",
         html: `
-            <span class="patrimoine-symbole"
-                  style="color:${couleur}">
+            <div class="patrimoine-symbole"
+                 style="color:${couleur}">
                 ${symbole}
-            </span>
+            </div>
         `,
-        iconSize: [26, 30],
-        iconAnchor: [13, 15]
+        iconSize: [28, 28],
+        iconAnchor: [14, 14]
     });
 }
 
 
-// ------------------------------------------
-// 6. Sécurisation des informations affichées
-// ------------------------------------------
+// ============================================================
+// 9. PROTECTION DU TEXTE DANS LES POPUPS
+// ============================================================
 
-function echapperHTML(valeur) {
-    return String(valeur ?? "Non renseigné").replace(
-        /[&<>"']/g,
-        caractere => ({
-            "&": "&amp;",
-            "<": "&lt;",
-            ">": "&gt;",
-            '"': "&quot;",
-            "'": "&#039;"
-        })[caractere]
-    );
+function echapperHTML(texte) {
+    return String(texte ?? "").replace(/[&<>"']/g, caractere => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+    })[caractere]);
 }
 
 
-// ------------------------------------------
-// 7. Fenêtre d'information au clic
-// ------------------------------------------
+// ============================================================
+// 10. FENÊTRE D'INFORMATION DU SITE
+// ============================================================
 
-function creerPopup(site) {
-    const champs = [
-        ["No fiche", site["No fiche"]],
-        ["Type d'objet", site["Type d'objet"]],
-        ["État des lieux", site["Etat des lieux"]],
-        ["Commune", site["Commune nom"]],
-        ["Canton", site["Canton"]],
-        ["Altitude", site["z"] ? `${site["z"]} m` : null],
-        ["X MN95", site["X MN95"]],
-        ["Y MN95", site["Y MN95"]]
-    ];
+function creerPopup(site, type, etat) {
+    const nom = site["Nom"] || "Site sans nom";
 
     return `
         <div class="patrimoine-popup">
-            <h3>${echapperHTML(site["Nom"])}</h3>
-            <table>
-                ${champs.map(([nom, valeur]) => `
-                    <tr>
-                        <th>${echapperHTML(nom)}</th>
-                        <td>${echapperHTML(valeur)}</td>
-                    </tr>
-                `).join("")}
-            </table>
+            <h3>${echapperHTML(nom)}</h3>
+
+            <p><strong>No fiche :</strong>
+                ${echapperHTML(site["No fiche"] || "—")}
+            </p>
+
+            <p><strong>Type :</strong>
+                ${echapperHTML(type)}
+            </p>
+
+            <p><strong>État des lieux :</strong>
+                <span style="color:${couleursEtat[etat]}">
+                    ${echapperHTML(etat)}
+                </span>
+            </p>
+
+            <p><strong>Commune :</strong>
+                ${echapperHTML(site["Commune nom"] || "—")}
+            </p>
+
+            <p><strong>Canton :</strong>
+                ${echapperHTML(site["Canton"] || "—")}
+            </p>
+
+            <p><strong>Altitude :</strong>
+                ${echapperHTML(site["z"] ?? "—")}
+                ${site["z"] !== null && site["z"] !== undefined ? " m" : ""}
+            </p>
+
+            <p><strong>Coordonnées MN95 :</strong><br>
+                X : ${echapperHTML(site["X MN95"] ?? "—")}<br>
+                Y : ${echapperHTML(site["Y MN95"] ?? "—")}
+            </p>
         </div>
     `;
 }
 
 
-// ------------------------------------------
-// 8. Étiquette permanente avec le nom
-// ------------------------------------------
+// ============================================================
+// 11. ÉTIQUETTES DES SITES
+// ============================================================
 
 function ajouterEtiquette(marqueur, nom) {
-    const etiquette = document.createElement("span");
-
-    // textContent évite d'interpréter le nom comme du HTML
-    etiquette.textContent = nom || "Site sans nom";
-
-    marqueur.bindTooltip(etiquette, {
-        permanent: true,
-        direction: "right",
-        offset: [9, 0],
-        opacity: 0.95,
-        className: "patrimoine-etiquette"
-    });
+    marqueur.bindTooltip(
+        nom || "Site sans nom",
+        {
+            permanent: false,
+            direction: "top",
+            offset: [0, -14],
+            opacity: 1,
+            className: "patrimoine-etiquette",
+            interactive: false
+        }
+    );
 }
 
 
-// ------------------------------------------
-// 9. Gestion des filtres
-// ------------------------------------------
+// ============================================================
+// 12. FILTRES
+// ============================================================
 
 const typesSelectionnes = new Set(typesObjets);
 const etatsSelectionnes = new Set(etatsLieux);
 
 const marqueursPatrimoine = [];
 
+
+// ============================================================
+// 13. APPLICATION DES FILTRES
+// ============================================================
+
 function appliquerFiltres() {
     marqueursPatrimoine.forEach(element => {
         const typeVisible = typesSelectionnes.has(element.type);
         const etatVisible = etatsSelectionnes.has(element.etat);
 
-        if (typeVisible && etatVisible) {
-            if (!map.hasLayer(element.marqueur)) {
-                element.marqueur.addTo(map);
-            }
-        } else {
-            if (map.hasLayer(element.marqueur)) {
-                map.removeLayer(element.marqueur);
-            }
+        const doitAfficher = typeVisible && etatVisible;
+
+        if (doitAfficher && !map.hasLayer(element.marqueur)) {
+            element.marqueur.addTo(map);
         }
+
+        if (!doitAfficher && map.hasLayer(element.marqueur)) {
+            map.removeLayer(element.marqueur);
+        }
+    });
+
+    actualiserEtiquettes();
+}
+
+
+// ============================================================
+// 14. DÉTECTION AUTOMATIQUE DES COLLISIONS
+// ============================================================
+
+// Vérifie si deux rectangles se chevauchent.
+
+function rectanglesSeChevauchent(a, b) {
+    return !(
+        a.right <= b.left ||
+        a.left >= b.right ||
+        a.bottom <= b.top ||
+        a.top >= b.bottom
+    );
+}
+
+
+// Calcule la largeur approximative d'une étiquette
+// avec la mesure réelle du texte dans le navigateur.
+
+function mesurerTexte(texte) {
+    const canvas = mesurerTexte.canvas ||
+        (mesurerTexte.canvas = document.createElement("canvas"));
+
+    const contexte = canvas.getContext("2d");
+
+    contexte.font = "600 11px Arial";
+
+    return contexte.measureText(texte).width;
+}
+
+
+// Recalcule les étiquettes visibles.
+
+function actualiserEtiquettes() {
+    if (!map || !map.getSize()) return;
+
+    // Attendre que Leaflet ait terminé le déplacement.
+    requestAnimationFrame(() => {
+
+        const tailleCarte = map.getSize();
+
+        const candidats = marqueursPatrimoine
+            .filter(element => map.hasLayer(element.marqueur))
+            .map(element => {
+                const point = map.latLngToContainerPoint(
+                    element.marqueur.getLatLng()
+                );
+
+                const nom = element.nom || "Site sans nom";
+                const largeur = mesurerTexte(nom) + 8;
+                const hauteur = 17;
+
+                const rectangle = {
+                    left: point.x - largeur / 2,
+                    right: point.x + largeur / 2,
+                    top: point.y - 34,
+                    bottom: point.y - 34 + hauteur
+                };
+
+                return {
+                    element,
+                    rectangle,
+                    largeur,
+                    longueur: nom.length,
+                    x: point.x,
+                    y: point.y
+                };
+            })
+            // Priorité aux étiquettes les plus courtes.
+            .sort((a, b) => a.longueur - b.longueur);
+
+        const rectanglesAcceptes = [];
+        const marge = 3;
+
+        candidats.forEach(candidat => {
+            const r = candidat.rectangle;
+
+            // Ne pas afficher les étiquettes hors de la carte.
+            const dansCarte =
+                r.left >= 0 &&
+                r.right <= tailleCarte.x &&
+                r.top >= 0 &&
+                r.bottom <= tailleCarte.y;
+
+            if (!dansCarte) {
+                candidat.element.marqueur.closeTooltip();
+                return;
+            }
+
+            // Ajouter une petite marge autour des étiquettes
+            // pour éviter qu'elles soient trop proches.
+            const rectangleAvecMarge = {
+                left: r.left - marge,
+                right: r.right + marge,
+                top: r.top - marge,
+                bottom: r.bottom + marge
+            };
+
+            const collision = rectanglesAcceptes.some(autre =>
+                rectanglesSeChevauchent(
+                    rectangleAvecMarge,
+                    autre
+                )
+            );
+
+            if (collision) {
+                candidat.element.marqueur.closeTooltip();
+            } else {
+                candidat.element.marqueur.openTooltip();
+                rectanglesAcceptes.push(rectangleAvecMarge);
+            }
+        });
     });
 }
 
 
-// ------------------------------------------
-// 10. Panneau de filtres personnalisé
-// ------------------------------------------
+// Recalcul après zoom, déplacement ou redimensionnement.
 
-const filtreControl = L.control({
+map.on("zoomend moveend resize", actualiserEtiquettes);
+
+
+// ============================================================
+// 15. FENÊTRE DE FILTRAGE AVEC LÉGENDE INTÉGRÉE
+// ============================================================
+
+const controleFiltres = L.control({
     position: "topright"
 });
 
-filtreControl.onAdd = function () {
-    const container = L.DomUtil.create(
+controleFiltres.onAdd = function () {
+    const div = L.DomUtil.create(
         "div",
-        "leaflet-control patrimoine-filtres"
+        "patrimoine-filtres leaflet-bar"
     );
 
-    container.innerHTML = `
-        <div class="patrimoine-filtres-titre">
+    div.innerHTML = `
+        <div class="patrimoine-filtres-entete">
             <strong>Filtrer les sites</strong>
             <button type="button"
-                    class="patrimoine-filtres-toggle"
-                    aria-expanded="true"
-                    title="Afficher ou masquer les filtres">
+                    class="patrimoine-toggle"
+                    aria-label="Afficher ou masquer les filtres">
                 −
             </button>
         </div>
 
         <div class="patrimoine-filtres-contenu">
 
-            <fieldset>
-                <legend>Type d'objet</legend>
-                <div class="patrimoine-actions">
-                    <button type="button" data-action="types-all">
-                        Tout
-                    </button>
-                    <button type="button" data-action="types-none">
-                        Aucun
-                    </button>
-                </div>
-                <div id="filtres-types"></div>
-            </fieldset>
+            <div class="patrimoine-section">
+                <strong>Types d'objets</strong>
 
-            <fieldset>
-                <legend>État des lieux</legend>
                 <div class="patrimoine-actions">
-                    <button type="button" data-action="etats-all">
+                    <button type="button" data-action="types-tout">
                         Tout
                     </button>
-                    <button type="button" data-action="etats-none">
+                    <button type="button" data-action="types-aucun">
                         Aucun
                     </button>
                 </div>
-                <div id="filtres-etats"></div>
-            </fieldset>
+
+                <div class="patrimoine-options" id="liste-types"></div>
+            </div>
+
+            <div class="patrimoine-section">
+                <strong>États des lieux</strong>
+
+                <div class="patrimoine-actions">
+                    <button type="button" data-action="etats-tout">
+                        Tout
+                    </button>
+                    <button type="button" data-action="etats-aucun">
+                        Aucun
+                    </button>
+                </div>
+
+                <div class="patrimoine-options" id="liste-etats"></div>
+            </div>
+
+            <div class="patrimoine-section patrimoine-legende">
+                <strong>Légende des symboles</strong>
+
+                <div class="patrimoine-legende-liste">
+                    ${typesObjets.map(type => `
+                        <div class="patrimoine-legende-ligne">
+                            <span class="patrimoine-legende-symbole">
+                                ${symbolesType[type]}
+                            </span>
+                            <span>${type}</span>
+                        </div>
+                    `).join("")}
+                </div>
+            </div>
+
+            <div class="patrimoine-section patrimoine-legende">
+                <strong>Légende des couleurs</strong>
+
+                <div class="patrimoine-legende-liste">
+                    ${etatsLieux.map(etat => `
+                        <div class="patrimoine-legende-ligne">
+                            <span class="patrimoine-legende-couleur"
+                                  style="background:${couleursEtat[etat]}">
+                            </span>
+                            <span>${etat}</span>
+                        </div>
+                    `).join("")}
+                </div>
+            </div>
 
         </div>
     `;
 
-    // Empêcher les clics et mouvements dans le panneau
-    // de commander la carte.
-    L.DomEvent.disableClickPropagation(container);
-    L.DomEvent.disableScrollPropagation(container);
+    const listeTypes = div.querySelector("#liste-types");
+    const listeEtats = div.querySelector("#liste-etats");
 
-    const zoneTypes = container.querySelector("#filtres-types");
-    const zoneEtats = container.querySelector("#filtres-etats");
+    // Cases à cocher des types.
+    typesObjets.forEach(type => {
+        const label = document.createElement("label");
+        label.className = "patrimoine-checkbox";
 
-    function creerCases(valeurs, groupe, zone) {
-        valeurs.forEach((valeur, index) => {
-            const id = `${groupe}-${index}`;
-            const ligne = document.createElement("label");
-            ligne.className = "patrimoine-filtre-ligne";
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.checked = true;
+        checkbox.value = type;
 
-            const caseACocher = document.createElement("input");
-            caseACocher.type = "checkbox";
-            caseACocher.id = id;
-            caseACocher.checked = true;
-            caseACocher.dataset.groupe = groupe;
-            caseACocher.dataset.valeur = valeur;
-
-            const texte = document.createElement("span");
-            texte.textContent = valeur;
-
-            ligne.appendChild(caseACocher);
-            ligne.appendChild(texte);
-            zone.appendChild(ligne);
-
-            caseACocher.addEventListener("change", () => {
-                const selection = groupe === "type"
-                    ? typesSelectionnes
-                    : etatsSelectionnes;
-
-                if (caseACocher.checked) {
-                    selection.add(valeur);
-                } else {
-                    selection.delete(valeur);
-                }
-
-                appliquerFiltres();
-            });
-        });
-    }
-
-    creerCases(typesObjets, "type", zoneTypes);
-    creerCases(etatsLieux, "etat", zoneEtats);
-
-    // Boutons Tout / Aucun
-    container.querySelectorAll("[data-action]").forEach(bouton => {
-        bouton.addEventListener("click", () => {
-            const action = bouton.dataset.action;
-
-            const estType = action.startsWith("types");
-            const selection = estType
-                ? typesSelectionnes
-                : etatsSelectionnes;
-
-            const groupe = estType ? "type" : "etat";
-            const zone = estType ? zoneTypes : zoneEtats;
-
-            if (action.endsWith("all")) {
-                (estType ? typesObjets : etatsLieux)
-                    .forEach(valeur => selection.add(valeur));
+        checkbox.addEventListener("change", () => {
+            if (checkbox.checked) {
+                typesSelectionnes.add(type);
             } else {
-                selection.clear();
+                typesSelectionnes.delete(type);
             }
-
-            zone.querySelectorAll("input").forEach(input => {
-                input.checked = selection.has(input.dataset.valeur);
-            });
 
             appliquerFiltres();
         });
+
+        const texte = document.createElement("span");
+        texte.textContent = type;
+
+        label.appendChild(checkbox);
+        label.appendChild(texte);
+        listeTypes.appendChild(label);
     });
 
-    // Réduire / développer le panneau
-    const boutonToggle = container.querySelector(
-        ".patrimoine-filtres-toggle"
-    );
+    // Cases à cocher des états.
+    etatsLieux.forEach(etat => {
+        const label = document.createElement("label");
+        label.className = "patrimoine-checkbox";
 
-    const contenu = container.querySelector(
-        ".patrimoine-filtres-contenu"
-    );
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.checked = true;
+        checkbox.value = etat;
+
+        checkbox.addEventListener("change", () => {
+            if (checkbox.checked) {
+                etatsSelectionnes.add(etat);
+            } else {
+                etatsSelectionnes.delete(etat);
+            }
+
+            appliquerFiltres();
+        });
+
+        const pastille = document.createElement("span");
+        pastille.className = "patrimoine-pastille";
+        pastille.style.backgroundColor = couleursEtat[etat];
+
+        const texte = document.createElement("span");
+        texte.textContent = etat;
+
+        label.appendChild(checkbox);
+        label.appendChild(pastille);
+        label.appendChild(texte);
+        listeEtats.appendChild(label);
+    });
+
+    // Boutons Tout / Aucun.
+    div.querySelector('[data-action="types-tout"]')
+        .addEventListener("click", () => {
+            typesObjets.forEach(type => typesSelectionnes.add(type));
+            mettreAJourCases(div);
+            appliquerFiltres();
+        });
+
+    div.querySelector('[data-action="types-aucun"]')
+        .addEventListener("click", () => {
+            typesSelectionnes.clear();
+            mettreAJourCases(div);
+            appliquerFiltres();
+        });
+
+    div.querySelector('[data-action="etats-tout"]')
+        .addEventListener("click", () => {
+            etatsLieux.forEach(etat => etatsSelectionnes.add(etat));
+            mettreAJourCases(div);
+            appliquerFiltres();
+        });
+
+    div.querySelector('[data-action="etats-aucun"]')
+        .addEventListener("click", () => {
+            etatsSelectionnes.clear();
+            mettreAJourCases(div);
+            appliquerFiltres();
+        });
+
+    // Ouvrir / fermer le panneau.
+    const contenu = div.querySelector(".patrimoine-filtres-contenu");
+    const boutonToggle = div.querySelector(".patrimoine-toggle");
 
     boutonToggle.addEventListener("click", () => {
-        const ouvert = contenu.hidden;
+        const ferme = contenu.style.display === "none";
 
-        contenu.hidden = !ouvert;
-        boutonToggle.textContent = ouvert ? "−" : "+";
-        boutonToggle.setAttribute("aria-expanded", String(ouvert));
+        contenu.style.display = ferme ? "block" : "none";
+        boutonToggle.textContent = ferme ? "−" : "+";
     });
 
-    return container;
+    // Empêcher les clics et le défilement de se transmettre à la carte.
+    L.DomEvent.disableClickPropagation(div);
+    L.DomEvent.disableScrollPropagation(div);
+
+    return div;
 };
 
-filtreControl.addTo(map);
+
+// Met à jour les cases à cocher après Tout / Aucun.
+
+function mettreAJourCases(div) {
+    div.querySelectorAll("#liste-types input").forEach(checkbox => {
+        checkbox.checked = typesSelectionnes.has(checkbox.value);
+    });
+
+    div.querySelectorAll("#liste-etats input").forEach(checkbox => {
+        checkbox.checked = etatsSelectionnes.has(checkbox.value);
+    });
+}
+
+controleFiltres.addTo(map);
 
 
-// ------------------------------------------
-// 11. Chargement du fichier JSON
-// ------------------------------------------
+// ============================================================
+// 16. CHARGEMENT DES DONNÉES BASEROW
+// ============================================================
 
 async function chargerPatrimoine() {
     try {
-        const reponse = await fetch("./data/patrimoine.json");
+        const reponse = await fetch("data/patrimoine.json");
 
         if (!reponse.ok) {
-            throw new Error(`Erreur HTTP ${reponse.status}`);
+            throw new Error("Impossible de charger patrimoine.json");
         }
 
         const sites = await reponse.json();
+
+        const limites = [];
 
         sites.forEach(site => {
             const latitude = Number(site.latitude);
             const longitude = Number(site.longitude);
 
+            // Vérifier les coordonnées.
             if (
                 !Number.isFinite(latitude) ||
                 !Number.isFinite(longitude) ||
-                latitude < 45 ||
-                latitude > 48 ||
-                longitude < 5 ||
-                longitude > 11
+                latitude < 45.7 ||
+                latitude > 47.9 ||
+                longitude < 5.8 ||
+                longitude > 10.7
             ) {
                 return;
             }
 
-            const type = determinerType(site["Type d'objet"]);
-            const etat = determinerEtat(site["Etat des lieux"]);
+            const type = determinerType(site);
+            const etat = determinerEtat(site);
+
+            const nom = site["Nom"] || "Site sans nom";
 
             const marqueur = L.marker(
                 [latitude, longitude],
-                { icon: creerIcone(site) }
+                {
+                    icon: creerIcone(site)
+                }
             );
 
-            marqueur.bindPopup(creerPopup(site));
+            marqueur.bindPopup(
+                creerPopup(site, type, etat)
+            );
 
-            ajouterEtiquette(marqueur, site["Nom"]);
+            ajouterEtiquette(marqueur, nom);
 
             marqueursPatrimoine.push({
                 marqueur,
                 type,
-                etat
+                etat,
+                nom
             });
 
-            marqueur.addTo(map);
+            // Ajouter le marqueur si les filtres l'autorisent.
+            if (
+                typesSelectionnes.has(type) &&
+                etatsSelectionnes.has(etat)
+            ) {
+                marqueur.addTo(map);
+            }
+
+            limites.push([latitude, longitude]);
         });
 
-        if (marqueursPatrimoine.length > 0) {
-            const groupe = L.featureGroup(
-                marqueursPatrimoine.map(item => item.marqueur)
-            );
-
-            map.fitBounds(groupe.getBounds(), {
+        if (limites.length > 0) {
+            map.fitBounds(limites, {
                 padding: [30, 30],
-                maxZoom: 13
+                maxZoom: 12
             });
         }
 
+        actualiserEtiquettes();
+
         console.log(
-            `${marqueursPatrimoine.length} sites affichés sur la carte.`
+            `${marqueursPatrimoine.length} sites patrimoniaux chargés.`
         );
 
     } catch (erreur) {
         console.error(
-            "Erreur de chargement du patrimoine :",
+            "Erreur lors du chargement des sites patrimoniaux :",
             erreur
         );
-
-        alert("Impossible de charger les données du patrimoine.");
     }
 }
+
+
+// ============================================================
+// 17. LANCEMENT
+// ============================================================
 
 chargerPatrimoine();

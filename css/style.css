@@ -111,6 +111,13 @@ main {
          0.5px  0.5px 1px white;
 }
 
+.patrimoine-etiquette::before {
+    display: none !important;
+}
+
+.patrimoine-etiquette::after {
+    display: none !important;
+}
 
 /* ==========================================
    PANNEAU DES FILTRES

@@ -336,11 +336,32 @@ main {
     line-height: 1.4;
 }
 
-.patrimoine-popup-date {
-    font-weight: bold;
-    font-size: 13px;
+/* Menu déroulant de hauteur */
+.patrimoine-popup-controles {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+    font-size: 12px;
 }
 
+.patrimoine-popup-controles select {
+    padding: 4px 7px;
+    font-size: 12px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    background: white;
+    cursor: pointer;
+}
+
+/* Zone du tableau à hauteur fixe */
+.patrimoine-popup-table-wrap {
+    height: 450px;
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+/* Tableau */
 .patrimoine-popup-table {
     width: 100%;
     border-collapse: collapse;
@@ -353,7 +374,7 @@ main {
     line-height: 1.4;
 }
 
-/* Alternance des lignes */
+/* Alternance gris et blanc */
 .patrimoine-popup-table .patrimoine-popup-pair {
     background: #f0f0f0;
 }
@@ -362,24 +383,15 @@ main {
     background: #fff;
 }
 
-/* Séparateur vertical entre les deux colonnes */
-.patrimoine-popup-table tr:not(.patrimoine-popup-section) td + td {
+/* Séparateur vertical entre les colonnes */
+.patrimoine-popup-table td + td {
     border-left: 1px solid #ccc;
 }
 
 /* Colonne des intitulés */
-.patrimoine-popup-table tr:not(.patrimoine-popup-section) td:first-child {
+.patrimoine-popup-table td:first-child {
     width: 43%;
     font-weight: 600;
-}
-
-/* Titres des groupes */
-.patrimoine-popup-section td {
-    padding: 11px 8px 5px;
-    font-weight: bold;
-    font-size: 12px;
-    color: #263746;
-    background: white;
 }
 
 /* Liens vers les photos et documents */

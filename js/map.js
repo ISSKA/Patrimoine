@@ -67,13 +67,13 @@ const typesObjets = [
 ];
 
 const symbolesType = {
-    "Autre": "●",
-    "Carrière": "■",
-    "Cavité": "◉",
+    "Autre": "○",
+    "Carrière": "▧",
+    "Cavité": "⌒",
     "Combe": "∪",
     "Doline": "⊙",
     "Galerie artificielle": "═",
-    "Lapiaz": "╱",
+    "Lapiaz": "╱╱",
     "Mine": "⚒"
 };
 
@@ -83,8 +83,8 @@ const symbolesType = {
 // ============================================================
 
 const etatsLieux = [
-    "Comblé",
     "Inconnu",
+    "Comblé",
     "Peu pollué",
     "Pollué",
     "Propre",
@@ -92,8 +92,8 @@ const etatsLieux = [
 ];
 
 const couleursEtat = {
-    "Comblé": "#795548",
     "Inconnu": "#64748B",
+    "Comblé": "#795548",
     "Peu pollué": "#E5C229",
     "Pollué": "#EA8615",
     "Propre": "#279653",
@@ -627,7 +627,7 @@ controleFiltres.onAdd = function () {
                 <!-- COUCHES CARTOGRAPHIQUES -->
 
                 <div class="patrimoine-section">
-                    <strong>Fond cartographique</strong>
+                    <strong>Fond de carte</strong>
                     <div class="patrimoine-options" id="liste-couches"></div>
                 </div>
 

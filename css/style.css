@@ -1,3 +1,4 @@
+
 /* =====================================
    STYLE GENERAL - PATRIMOINE ISSKA
    ===================================== */
@@ -76,15 +77,15 @@ main {
 }
 
 .patrimoine-symbole {
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    width:28px;
-    height:28px;
-    font-family:"DejaVu Sans",Arial,sans-serif;
-    font-size:23px;
-    font-weight:bold;
-    line-height:1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    font-family: "DejaVu Sans", Arial, sans-serif;
+    font-size: 23px;
+    font-weight: bold;
+    line-height: 1;
 }
 
 
@@ -93,22 +94,23 @@ main {
    ========================================== */
 
 .patrimoine-etiquette {
-    background:transparent!important;
-    border:none!important;
-    box-shadow:none!important;
-    color:#222;
-    font-size:12px;
-    font-weight:600;
-    text-align:center;
-    white-space:nowrap;
-    padding:0;
-    margin:0;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    color: #222;
+    font-size: 12px;
+    font-weight: 600;
+    text-align: center;
+    white-space: nowrap;
+    padding: 0;
+    margin: 0;
     text-shadow:
         -0.5px -0.5px 0.5px white,
          0.5px -0.5px 0.5px white,
         -0.5px  0.5px 0.5px white,
          0.5px  0.5px 0.5px white;
 }
+
 
 /* ==========================================
    BOUTON COMMUN COUCHES ET FILTRES
@@ -147,6 +149,7 @@ main {
     margin-top: 8px;
     width: 245px;
 }
+
 
 /* ==========================================
    PANNEAU DES FILTRES
@@ -367,6 +370,7 @@ main {
 }
 
 /* Titre */
+
 .patrimoine-popup h3 {
     margin: 0;
     padding: 0 0 10px;
@@ -376,17 +380,20 @@ main {
 }
 
 /* Séparateurs horizontaux */
+
 .patrimoine-popup-separateur {
     border: 0;
     border-top: 1px solid #ccc;
     margin: 8px 0;
 }
 
+
 /* ==========================================
    COMMANDES DE LA FICHE
    ========================================== */
 
 /* Barre des commandes */
+
 .patrimoine-popup-actions {
     display: flex;
     align-items: center;
@@ -395,6 +402,7 @@ main {
 }
 
 /* Bouton Zoom */
+
 .patrimoine-popup-zoom {
     display: flex;
     align-items: center;
@@ -416,6 +424,7 @@ main {
 }
 
 /* Icône loupe */
+
 .patrimoine-popup-zoom-icone {
     display: inline-flex;
     align-items: center;
@@ -425,6 +434,7 @@ main {
 }
 
 /* Groupe des boutons à droite */
+
 .patrimoine-popup-actions-gauche {
     display: flex;
     align-items: center;
@@ -432,6 +442,7 @@ main {
 }
 
 /* Boutons ancrer et replier */
+
 .patrimoine-popup-toggle,
 .patrimoine-popup-ancrer {
     display: flex;
@@ -455,6 +466,7 @@ main {
 .patrimoine-popup-ancrer:hover {
     color: #222;
 }
+
 
 /* ==========================================
    FICHE ANCRÉE
@@ -483,15 +495,47 @@ main {
 }
 
 /* Tableau de la fiche ancrée */
+
 .patrimoine-popup-ancree .patrimoine-popup-table-wrap {
     max-height: calc(100vh - 220px);
 }
+
+/* Bouton fermer en mode ancré */
+
+.patrimoine-popup-fermer {
+    display: none;
+    align-items: center;
+    justify-content: center;
+
+    width: 25px;
+    height: 25px;
+    padding: 0;
+
+    border: none;
+    background: transparent;
+    color: #777;
+
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.patrimoine-popup-fermer:hover {
+    color: #222;
+}
+
+/* Afficher la croix uniquement en mode ancré */
+
+.patrimoine-popup-ancree .patrimoine-popup-fermer {
+    display: flex;
+}
+
 
 /* ==========================================
    TABLEAU DES INFORMATIONS
    ========================================== */
 
 /* Zone du tableau */
+
 .patrimoine-popup-table-wrap {
     max-height: 180px;
     overflow-y: auto;
@@ -503,6 +547,7 @@ main {
 }
 
 /* Tableau */
+
 .patrimoine-popup-table {
     width: 100%;
     border-collapse: collapse;
@@ -516,6 +561,7 @@ main {
 }
 
 /* Alternance gris et blanc */
+
 .patrimoine-popup-table .patrimoine-popup-pair {
     background: #f0f0f0;
 }
@@ -525,17 +571,20 @@ main {
 }
 
 /* Séparateur vertical entre les colonnes */
+
 .patrimoine-popup-table td + td {
     border-left: 1px solid #ccc;
 }
 
 /* Colonne des intitulés */
+
 .patrimoine-popup-table td:first-child {
     width: 43%;
     font-weight: 600;
 }
 
 /* Liens vers les photos et documents */
+
 .patrimoine-popup a {
     color: #1769aa;
     text-decoration: underline;
@@ -559,5 +608,12 @@ main {
 
     .patrimoine-etiquette {
         font-size: 10px;
+    }
+
+    .patrimoine-popup-ancree {
+        top: 85px !important;
+        right: 10px !important;
+        width: 340px;
+        max-width: calc(100vw - 20px);
     }
 }

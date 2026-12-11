@@ -215,6 +215,18 @@ function echapperHTML(texte) {
 // 10. FENÊTRE D'INFORMATION DU SITE
 // ============================================================
 
+function formaterDate(date) {
+    if (!date) return "";
+
+    const correspondance = String(date).match(
+        /^(\d{4})-(\d{2})-(\d{2})/
+    );
+
+    if (!correspondance) return date;
+
+    return `${correspondance[3]}.${correspondance[2]}.${correspondance[1]}`;
+}
+
 function creerPopup(site, type, etat) {
 
     const nom = site["Nom"] || "Site sans nom";

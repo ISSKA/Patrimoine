@@ -1,4 +1,3 @@
-
 import json
 import os
 import urllib.request
@@ -25,29 +24,46 @@ transformer = Transformer.from_crs(
     always_xy=True
 )
 
-# Champs techniques ajoutés automatiquement par Baserow,
-# et qui ne sont pas des colonnes de l'inventaire.
-SYSTEM_FIELDS = {
-    "id",
-    "order",
-    "created_on",
-    "updated_on",
-}
+# Seules ces colonnes seront exportées depuis Baserow.
+EXPORT_FIELDS = [
+    "Nom",
+    "Numéro fiche",
+    "Coord. Est LV95 [m]",
+    "Coord. Nord LV95 [m]",
+    "Altitude [m]",
+    "Type d'objet",
+    "Type d'objet autre",
+    "N° Commune",
+    "Nom Commune",
+    "N° Cavite Gigon",
+    "N° d'inventaire",
+    "Pollution",
+    "CANEPO",
+    "Statut",
+    "Entrée",
+    "Année ajout objet",
+    "Etat des lieux",
+    "Texte fiche visite",
+    "Date visite",
+    "Qui",
+    "Accompagnant.e.s",
+    "Mesure",
+    "Remarque",
+    "Zone de protection des eaux",
+    "Volume de déchets [m3]",
+]
 
 
 def get_value(value):
-    """Normalise les valeurs Baserow sans perdre les fichiers ou objets complexes."""
+    """Normalise les valeurs Baserow."""
 
     if isinstance(value, list):
         return [get_value(item) for item in value]
 
     if isinstance(value, dict):
-        # Pour les champs de sélection et les relations Baserow
         if "value" in value:
             return get_value(value["value"])
 
-        # Pour les fichiers et autres objets complexes,
-        # conserver les informations disponibles.
         return {
             key: get_value(item)
             for key, item in value.items()
@@ -77,6 +93,25 @@ def fetch_rows():
     return rows
 
 
+def convertir_coordonnees(item):
+    """Convertit les coordonnées LV95 en longitude et latitude."""
+
+    try:
+        x = float(str(item["Coord. Est LV95 [m]"]).strip().replace(",", "."))
+        y = float(str(item["Coord. Nord LV95 [m]"]).strip().replace(",", "."))
+
+        longitude, latitude = transformer.transform(x, y)
+
+        item["longitude"] = longitude
+        item["latitude"] = latitude
+
+    except (KeyError, TypeError, ValueError):
+        item["longitude"] = None
+        item["latitude"] = None
+
+    return item
+
+
 def main():
     rows = fetch_rows()
     patrimoine = []
@@ -86,32 +121,21 @@ def main():
 
     for row in rows:
 
-        # Récupération automatique de toutes les colonnes
+        # Export uniquement des colonnes autorisées
         item = {
-            field: get_value(value)
-            for field, value in row.items()
-            if field not in SYSTEM_FIELDS
+            field: get_value(row.get(field))
+            for field in EXPORT_FIELDS
         }
 
-        # Conversion des coordonnées MN95 en longitude / latitude
-        try:
-            x = float(item["X MN95"])
-            y = float(item["Y MN95"])
-
-            longitude, latitude = transformer.transform(x, y)
-
-            item["longitude"] = longitude
-            item["latitude"] = latitude
-
-        except (KeyError, TypeError, ValueError):
-            item["longitude"] = None
-            item["latitude"] = None
+        # Conversion des coordonnées LV95
+        item = convertir_coordonnees(item)
 
         # Date de dernière synchronisation
         item["date_actualisation"] = date_actualisation
 
         patrimoine.append(item)
 
+    # Création du fichier JSON
     output = Path("data/patrimoine.json")
     output.parent.mkdir(parents=True, exist_ok=True)
 
@@ -121,7 +145,8 @@ def main():
     )
 
     print(f"{len(patrimoine)} fiches récupérées.")
-    print(f"Nombre de colonnes : {len(patrimoine[0]) if patrimoine else 0}")
+    print(f"Nombre de colonnes exportées : {len(EXPORT_FIELDS)}")
+    print("Colonnes supplémentaires : longitude, latitude, date_actualisation")
     print(f"Date d'actualisation : {date_actualisation}")
     print(f"Fichier créé : {output}")
 

@@ -158,8 +158,8 @@ function determinerEtat(site) {
 
 // Taille des symboles selon le niveau de zoom
 function tailleSymboleSelonZoom(zoom) {
-    const tailleMin = 12;
-    const tailleMax = 32;
+    const tailleMin = 10;
+    const tailleMax = 30;
 
     const taille = tailleMin * Math.pow(1.13, zoom - 8);
 

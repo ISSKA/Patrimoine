@@ -3,7 +3,60 @@
 // 1. INITIALISATION DE LA CARTE
 // ============================================================
 
-const map = L.map("map").setView([46.85, 8.2], 8);
+const map = L.map("map", {
+    zoomControl: false
+}).setView([46.85, 8.2], 8);
+
+let vueInitiale = null;
+
+// Ajouter les boutons de zoom en bas à droite
+L.control.zoom({
+    position: "bottomright"
+}).addTo(map);
+
+// Bouton retour à la vue initiale
+const boutonAccueil = L.control({ position: "bottomright" });
+
+boutonAccueil.onAdd = function () {
+
+    const bouton = L.DomUtil.create(
+        "button",
+        "patrimoine-bouton-accueil"
+    );
+
+    bouton.type = "button";
+    bouton.title = "Revenir à la vue initiale";
+    bouton.setAttribute("aria-label", "Revenir à la vue initiale");
+
+    bouton.innerHTML = `
+        <svg viewBox="0 0 24 24"
+             width="19"
+             height="19"
+             fill="none"
+             stroke="currentColor"
+             stroke-width="2"
+             stroke-linecap="round"
+             stroke-linejoin="round">
+            <path d="M3 10.5L12 3l9 7.5"></path>
+            <path d="M5.5 9.5V21h13V9.5"></path>
+            <path d="M9.5 21v-7h5v7"></path>
+        </svg>
+    `;
+
+    bouton.addEventListener("click", function () {
+        if (vueInitiale) {
+            map.fitBounds(vueInitiale.bounds, vueInitiale.options);
+        } else {
+            map.setView([46.85, 8.2], 8);
+        }
+    });
+
+    L.DomEvent.disableClickPropagation(bouton);
+
+    return bouton;
+};
+
+boutonAccueil.addTo(map);
 
 // ============================================================
 // 2. COUCHES SWISSTOPO
@@ -736,7 +789,7 @@ map.on("zoomend moveend resize", actualiserEtiquettes);
 // ============================================================
 
 const controleFiltres = L.control({
-    position: "topright"
+    position: "topleft"
 });
 
 controleFiltres.onAdd = function () {
@@ -1113,10 +1166,18 @@ async function chargerPatrimoine() {
         });
 
         if (limites.length > 0) {
-            map.fitBounds(limites, {
+        
+            const optionsVue = {
                 padding: [30, 30],
                 maxZoom: 12
-            });
+            };
+        
+            map.fitBounds(limites, optionsVue);
+        
+            vueInitiale = {
+                bounds: L.latLngBounds(limites),
+                options: optionsVue
+            };
         }
 
         actualiserEtiquettes();

@@ -67,14 +67,14 @@ const typesObjets = [
 ];
 
 const symbolesType = {
-    "Autre": "○",
-    "Carrière": "▧",
-    "Cavité": "⌒",
-    "Combe": "∪",
-    "Doline": "⊙",
-    "Galerie artificielle": "═",
-    "Lapiaz": "╱╱",
-    "Mine": "⚒"
+    "Autre": "Autre.svg",
+    "Carrière": "Carrière.svg",
+    "Cavité": "Cavité.svg",
+    "Combe": "Combe.svg",
+    "Doline": "Doline.svg",
+    "Galerie artificielle": "Galerie artificielle.svg",
+    "Lapiaz": "Lapiaz.svg",
+    "Mine": "Mine.svg"
 };
 
 
@@ -160,15 +160,21 @@ function creerIcone(site) {
     const type = determinerType(site);
     const etat = determinerEtat(site);
 
-    const symbole = symbolesType[type] || "●";
+    const fichier = symbolesType[type] || "Autre.svg";
     const couleur = couleursEtat[etat] || couleursEtat["Inconnu"];
+    const chemin = `./symboles/${encodeURIComponent(fichier)}`;
 
     return L.divIcon({
         className: "patrimoine-marqueur",
         html: `
             <div class="patrimoine-symbole"
-                 style="color:${couleur}">
-                ${symbole}
+                 style="
+                    width: 28px;
+                    height: 28px;
+                    background-color: ${couleur};
+                    -webkit-mask: url('${chemin}') center / contain no-repeat;
+                    mask: url('${chemin}') center / contain no-repeat;
+                 ">
             </div>
         `,
         iconSize: [28, 28],
@@ -199,6 +205,27 @@ function echapperHTML(texte) {
 function creerPopup(site, type, etat) {
 
     const nom = site["Nom"] || "Site sans nom";
+
+    // Date de visite au format jj.mm.aaaa
+    function formaterDate(date) {
+        if (!date) return null;
+
+        const correspondance = String(date).match(
+            /^(\d{4})-(\d{2})-(\d{2})/
+        );
+
+        if (correspondance) {
+            return `${correspondance[3]}.${correspondance[2]}.${correspondance[1]}`;
+        }
+
+        return String(date);
+    }
+
+    const dateVisite = formaterDate(site["Date visite"]);
+
+    const titre = dateVisite
+        ? `${nom} - état au ${dateVisite}`
+        : nom;
 
     // Recherche d'un champ sous plusieurs noms possibles
     function valeur(...noms) {
@@ -248,43 +275,33 @@ function creerPopup(site, type, etat) {
 
     // Toutes les métadonnées, dans un ordre logique
     const champs = [
-    
-        // Identification
+        ["Nom", ["Nom"]],
         ["Numéro fiche", ["Numéro fiche"]],
-        ["N° d'inventaire", ["N° d'inventaire"]],
-        ["N° Cavité Gigon", ["N° Cavite Gigon"]],
-    
-        // Localisation
+        ["Coord. Est LV95 [m]", ["Coord. Est LV95 [m]"]],
+        ["Coord. Nord LV95 [m]", ["Coord. Nord LV95 [m]"]],
+        ["Altitude [m]", ["Altitude [m]"]],
+        ["Type d'objet", ["Type d'objet"]],
+        ["Type d'objet autre", ["Type d'objet autre"]],
         ["N° Commune", ["N° Commune"]],
         ["Nom Commune", ["Nom Commune"]],
-        ["Coord. Est LV95 (m)", ["Coord. Est LV95 [m]"]],
-        ["Coord. Nord LV95 (m)", ["Coord. Nord LV95 [m]"]],
-        ["Altitude (m)", ["Altitude [m]"]],
-    
-        // Caractéristiques
-        ["Type d'objet", ["Type d'objet"]],
-        ["Autre type d'objet", ["Type d'objet autre"]],
-        ["Entrée", ["Entrée"]],
-        ["Année d'ajout", ["Année ajout objet"]],
-    
-        // État et environnement
-        ["État des lieux", ["Etat des lieux"]],
+        ["N° Cavite Gigon", ["N° Cavite Gigon"]],
+        ["N° d'inventaire", ["N° d'inventaire"]],
         ["Pollution", ["Pollution"]],
-        ["Statut", ["Statut"]],
         ["CANEPO", ["CANEPO"]],
-        ["Zone de protection des eaux", ["Zone de protection des eaux"]],
-        ["Volume de déchets (m³)", ["Volume de déchets [m3]"]],
-    
-        // Visites et observations
-        ["Date de visite", ["Date visite"]],
-        ["Texte de la fiche de visite", ["Texte fiche visite"]],
+        ["Statut", ["Statut"]],
+        ["Entrée", ["Entrée"]],
+        ["Année ajout objet", ["Année ajout objet"]],
+        ["Etat des lieux", ["Etat des lieux"]],
+        ["Texte fiche visite", ["Texte fiche visite"]],
+        ["Date visite", ["Date visite"]],
         ["Qui", ["Qui"]],
         ["Accompagnant.e.s", ["Accompagnant.e.s"]],
         ["Mesure", ["Mesure"]],
-        ["Remarque", ["Remarque"]]
-    
+        ["Remarque", ["Remarque"]],
+        ["Zone de protection des eaux", ["Zone de protection des eaux"]],
+        ["Volume de déchets [m3]", ["Volume de déchets [m3]"]]
     ];
-
+    
     // Construction du tableau HTML
     let tableau = "";
 
@@ -304,7 +321,7 @@ function creerPopup(site, type, etat) {
     return `
         <div class="patrimoine-popup">
 
-            <h3>${echapperHTML(nom)}</h3>
+            <h3>${echapperHTML(titre)}</h3>
 
             <hr class="patrimoine-popup-separateur">
 
@@ -741,7 +758,13 @@ controleFiltres.onAdd = function () {
 
         const symbole = document.createElement("span");
         symbole.className = "patrimoine-legende-symbole";
-        symbole.textContent = symbolesType[type] || "●";
+        
+        const fichier = symbolesType[type] || "Autre.svg";
+        const chemin = `./symboles/${encodeURIComponent(fichier)}`;
+        
+        symbole.style.backgroundColor = "#64748B";
+        symbole.style.webkitMask = `url("${chemin}") center / contain no-repeat`;
+        symbole.style.mask = `url("${chemin}") center / contain no-repeat`;
 
         const checkbox = document.createElement("input");
         checkbox.type = "checkbox";

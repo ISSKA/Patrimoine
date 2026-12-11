@@ -378,23 +378,59 @@ function creerPopup(site, type, etat) {
 // Commandes de la fenêtre popup
 function activerCommandesPopup(popup, map, latlng) {
 
-    const contenu = popup.querySelector(
+    // Récupération de la fiche à l'intérieur du popup Leaflet
+    const fiche = popup.querySelector(".patrimoine-popup");
+
+    if (!fiche) return;
+
+    // Éviter de créer plusieurs fois les mêmes événements
+    if (fiche.dataset.commandesInitialisees === "true") return;
+
+    fiche.dataset.commandesInitialisees = "true";
+
+    const contenu = fiche.querySelector(
         ".patrimoine-popup-table-wrap"
     );
 
-    const boutonToggle = popup.querySelector(
+    const boutonToggle = fiche.querySelector(
         ".patrimoine-popup-toggle"
     );
 
-    const boutonAncrer = popup.querySelector(
+    const boutonAncrer = fiche.querySelector(
         ".patrimoine-popup-ancrer"
     );
 
-    const boutonZoom = popup.querySelector(
+    const boutonZoom = fiche.querySelector(
         ".patrimoine-popup-zoom"
     );
 
-    if (!contenu || !boutonToggle || !boutonAncrer || !boutonZoom) return;
+    const groupeBoutons = fiche.querySelector(
+        ".patrimoine-popup-actions-gauche"
+    );
+
+    if (!contenu || !boutonToggle || !boutonAncrer ||
+        !boutonZoom || !groupeBoutons) return;
+
+    // Créer le bouton de fermeture pour le mode ancré
+    const boutonFermer = document.createElement("button");
+
+    boutonFermer.type = "button";
+    boutonFermer.className = "patrimoine-popup-fermer";
+    boutonFermer.title = "Fermer la fiche";
+    boutonFermer.setAttribute("aria-label", "Fermer la fiche");
+
+    boutonFermer.innerHTML = `
+        <svg width="17" height="17"
+             viewBox="0 0 24 24"
+             fill="none"
+             stroke="currentColor"
+             stroke-width="1.8"
+             stroke-linecap="round">
+            <path d="M18 6L6 18M6 6l12 12"/>
+        </svg>
+    `;
+
+    groupeBoutons.appendChild(boutonFermer);
 
     // État initial
     contenu.classList.remove("patrimoine-popup-replie");
@@ -430,39 +466,53 @@ function activerCommandesPopup(popup, map, latlng) {
     // Ancrer / désancrer
     boutonAncrer.addEventListener("click", function () {
 
-        ficheAncree = !ficheAncree;
+        if (!ficheAncree) {
 
-        if (ficheAncree) {
+            // Déplacer la fiche hors du popup Leaflet
+            // avant de fermer son enveloppe
+            document.body.appendChild(fiche);
 
+            fiche.classList.add("patrimoine-popup-ancree");
+
+            // Fermer uniquement l'enveloppe Leaflet
             map.closePopup();
 
-            document.body.appendChild(popup);
-
-            popup.classList.add("patrimoine-popup-ancree");
+            ficheAncree = true;
 
             boutonAncrer.title = "Désancrer la fiche";
+            boutonAncrer.setAttribute(
+                "aria-label",
+                "Désancrer la fiche"
+            );
 
         } else {
 
-            popup.classList.remove("patrimoine-popup-ancree");
+            // Retirer le mode ancré
+            fiche.classList.remove("patrimoine-popup-ancree");
 
-            map.openPopup(popup.innerHTML, latlng);
+            ficheAncree = false;
 
-            const nouveauPopup = map._popup;
+            // Réinsérer le même élément dans un popup Leaflet
+            map.openPopup(fiche, latlng);
 
-            if (nouveauPopup) {
-                activerCommandesPopup(
-                    nouveauPopup.getElement(),
-                    map,
-                    latlng
-                );
-            }
+            boutonAncrer.title = "Ancrer la fiche";
+            boutonAncrer.setAttribute(
+                "aria-label",
+                "Ancrer la fiche"
+            );
         }
     });
 
     // Zoom sur l'objet
     boutonZoom.addEventListener("click", function () {
         map.setView(latlng, Math.max(map.getZoom(), 17));
+    });
+
+    // Fermer la fiche lorsqu'elle est ancrée
+    boutonFermer.addEventListener("click", function () {
+
+        fiche.remove();
+        ficheAncree = false;
     });
 }
 

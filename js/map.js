@@ -158,7 +158,7 @@ function determinerEtat(site) {
 
 // Taille des symboles selon le niveau de zoom
 function tailleSymboleSelonZoom(zoom) {
-    const tailleMin = 10;
+    const tailleMin = 11;
     const tailleMax = 30;
 
     const taille = tailleMin * Math.pow(1.13, zoom - 8);
@@ -177,22 +177,45 @@ function creerIcone(site) {
     const chemin = `./symboles/${encodeURIComponent(fichier)}`;
 
     const taille = tailleSymboleSelonZoom(map.getZoom());
+    const epaisseurContour = 1;
 
     return L.divIcon({
         className: "patrimoine-marqueur",
         html: `
-            <div class="patrimoine-symbole"
-                 style="
-                    width: ${taille}px;
-                    height: ${taille}px;
-                    background-color: ${couleur};
+            <div style="
+                position: relative;
+                width: ${taille}px;
+                height: ${taille}px;
+            ">
+                <div style="
+                    position: absolute;
+                    inset: -${epaisseurContour}px;
+                    background-color: white;
                     -webkit-mask: url('${chemin}') center / contain no-repeat;
                     mask: url('${chemin}') center / contain no-repeat;
-                 ">
+                "></div>
+
+                <div class="patrimoine-symbole"
+                     style="
+                        position: absolute;
+                        inset: 0;
+                        width: ${taille}px;
+                        height: ${taille}px;
+                        background-color: ${couleur};
+                        -webkit-mask: url('${chemin}') center / contain no-repeat;
+                        mask: url('${chemin}') center / contain no-repeat;
+                     ">
+                </div>
             </div>
         `,
-        iconSize: [taille, taille],
-        iconAnchor: [taille / 2, taille / 2]
+        iconSize: [
+            taille + epaisseurContour * 2,
+            taille + epaisseurContour * 2
+        ],
+        iconAnchor: [
+            taille / 2 + epaisseurContour,
+            taille / 2 + epaisseurContour
+        ]
     });
 }
 

@@ -355,6 +355,12 @@ main {
     border: 1px solid rgba(0, 0, 0, 0.25);
 }
 
+.patrimoine-legende-symbole {
+    display: inline-block;
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+}
 
 /* ==========================================
    POPUP DES FICHES

@@ -248,51 +248,41 @@ function creerPopup(site, type, etat) {
 
     // Toutes les métadonnées, dans un ordre logique
     const champs = [
-
+    
         // Identification
-        ["No fiche", ["No Fiche", "No fiche"]],
-        ["No inventaire", ["No Inventaire", "no inv"]],
-        ["No cavité Gigon", ["No cavité Gigon", "no cavite Gigon"]],
-        ["No Gigon", ["No Gigon", "no Gigon"]],
-        ["CNS", ["CNS"]],
-
+        ["Numéro fiche", ["Numéro fiche"]],
+        ["N° d'inventaire", ["N° d'inventaire"]],
+        ["N° Cavité Gigon", ["N° Cavite Gigon"]],
+    
         // Localisation
-        ["Commune", ["Commune nom"]],
-        ["Commune NE", ["Commune NE", "commune NE"]],
-        ["Commune CH", ["Commune CH", "commune CH"]],
-        ["Canton", ["Canton"]],
-        ["X MN95", ["X MN95"]],
-        ["Y MN95", ["Y MN95"]],
-        ["Altitude (m)", ["Z", "z"]],
-        ["Précision des coordonnées", ["Précision coordonnées", "precision coordonnees"]],
-
+        ["N° Commune", ["N° Commune"]],
+        ["Nom Commune", ["Nom Commune"]],
+        ["Coord. Est LV95 (m)", ["Coord. Est LV95 [m]"]],
+        ["Coord. Nord LV95 (m)", ["Coord. Nord LV95 [m]"]],
+        ["Altitude (m)", ["Altitude [m]"]],
+    
         // Caractéristiques
         ["Type d'objet", ["Type d'objet"]],
         ["Autre type d'objet", ["Type d'objet autre"]],
-        ["Entrée", ["Entrée", "entree"]],
-        ["Année(s) d'ajout", ["Années d'ajout", "Annee ajout objet"]],
-
+        ["Entrée", ["Entrée"]],
+        ["Année d'ajout", ["Année ajout objet"]],
+    
         // État et environnement
         ["État des lieux", ["Etat des lieux"]],
-        ["Pollué ?", ["Pollué ?", "pollué ?"]],
-        ["Statut", ["Statut", "statut"]],
+        ["Pollution", ["Pollution"]],
+        ["Statut", ["Statut"]],
         ["CANEPO", ["CANEPO"]],
-        ["Zone de protection des eaux", ["Zone de protection des eaux", "zone de protection des eaux"]],
-        ["Volume de déchets (m³)", ["Volume de déchets (m3)"]],
-
+        ["Zone de protection des eaux", ["Zone de protection des eaux"]],
+        ["Volume de déchets (m³)", ["Volume de déchets [m3]"]],
+    
         // Visites et observations
         ["Date de visite", ["Date visite"]],
         ["Texte de la fiche de visite", ["Texte fiche visite"]],
-        ["Mesure", ["Mesure"]],
-        ["Remarques", ["Remarques", "Remarque"]],
-
-        // Documentation et gestion
-        ["Photos", ["Photos"]],
-        ["Sélection 2026", ["Sélection 2026"]],
-        ["Propriété", ["Propriété"]],
-        ["Numéro de parcelle", ["Numéro de parcelle", "Numero de parcelle"]],
         ["Qui", ["Qui"]],
-        ["Accompagnant.e.s", ["Accompagnant.e.s"]]
+        ["Accompagnant.e.s", ["Accompagnant.e.s"]],
+        ["Mesure", ["Mesure"]],
+        ["Remarque", ["Remarque"]]
+    
     ];
 
     // Construction du tableau HTML

@@ -630,7 +630,7 @@ main {
     border-radius: 4px;
     color: #333;
     cursor: pointer;
-    box-shadow: 0 1px 5px rgba(0, 0, 0, 0.25);
+    box-shadow: 0 1px 5px rgba(0, 0, 0, 0.65);
 }
 
 .patrimoine-bouton-accueil:hover {

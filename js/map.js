@@ -234,10 +234,10 @@ function creerPopup(site, type, etat) {
         return String(date);
     }
 
-    const dateVisite = formaterDate(site["Date visite"]);
-
-    const titre = dateVisite
-        ? `${nom} - état au ${dateVisite}`
+    const dateActualisation = formaterDate(site["date_actualisation"]);
+    
+    const titre = dateActualisation
+        ? `${nom} - état au ${dateActualisation}`
         : nom;
 
     // Recherche d'un champ sous plusieurs noms possibles
@@ -332,47 +332,45 @@ function creerPopup(site, type, etat) {
     });
 
     return `
-        <div class="patrimoine-popup">
-
-            <h3>${echapperHTML(titre)}</h3>
-
-            <hr class="patrimoine-popup-separateur">
-
-            <div class="patrimoine-popup-actions">
-
-                <button type="button" class="patrimoine-popup-zoom">
-                    <span class="patrimoine-popup-zoom-icone">
-                        <svg width="17" height="17"
-                             viewBox="0 0 24 24"
-                             fill="none"
-                             stroke="currentColor"
-                             stroke-width="1.8"
-                             stroke-linecap="round">
-                            <circle cx="10" cy="10" r="6.5"/>
-                            <path d="M10 7v6M7 10h6"/>
-                            <path d="M15 15l6 6"/>
-                        </svg>
-                    </span>
-                    <span>Zoom sur l'objet</span>
+        <div class="patrimoine-popup-actions">
+        
+            <div class="patrimoine-popup-actions-gauche">
+        
+                <!-- Ancrer / désancrer -->
+                <button type="button"
+                        class="patrimoine-popup-ancrer"
+                        aria-label="Ancrer la fiche"
+                        title="Ancrer la fiche">
+                    <svg width="17" height="17"
+                         viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="1.8"
+                         stroke-linecap="round"
+                         stroke-linejoin="round">
+                        <path d="M12 17v5"/>
+                        <path d="M5 3h14l-2 7 3 3H4l3-3z"/>
+                    </svg>
                 </button>
-
+        
+                <!-- Replier / déplier -->
                 <button type="button"
                         class="patrimoine-popup-toggle"
                         aria-label="Replier la fiche"
                         title="Replier la fiche">
-                    ^
+                    <svg width="17" height="17"
+                         viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="1.8"
+                         stroke-linecap="round"
+                         stroke-linejoin="round">
+                        <path d="M7 14l5-5 5 5"/>
+                    </svg>
                 </button>
-
+        
             </div>
-
-            <hr class="patrimoine-popup-separateur">
-
-            <div class="patrimoine-popup-table-wrap">
-                <table class="patrimoine-popup-table">
-                    <tbody>${tableau}</tbody>
-                </table>
-            </div>
-
+        
         </div>
     `;
 }
@@ -388,36 +386,78 @@ function activerCommandesPopup(popup, map, latlng) {
         ".patrimoine-popup-toggle"
     );
 
+    const boutonAncrer = popup.querySelector(
+        ".patrimoine-popup-ancrer"
+    );
+
     const boutonZoom = popup.querySelector(
         ".patrimoine-popup-zoom"
     );
 
-    if (!contenu || !boutonToggle || !boutonZoom) return;
+    if (!contenu || !boutonToggle || !boutonAncrer || !boutonZoom) return;
 
-    // Fiche ouverte par défaut
+    // État initial
     contenu.classList.remove("patrimoine-popup-replie");
 
-    boutonToggle.textContent = "^";
-    boutonToggle.setAttribute("aria-label", "Replier la fiche");
-    boutonToggle.title = "Replier la fiche";
+    let ficheAncree = false;
 
-    // Replier ou ouvrir la fiche
+    // Replier / déplier
     boutonToggle.addEventListener("click", function () {
 
         const replie = contenu.classList.toggle(
             "patrimoine-popup-replie"
         );
 
-        boutonToggle.textContent = replie ? "v" : "^";
-
-        boutonToggle.setAttribute(
-            "aria-label",
-            replie ? "Ouvrir la fiche" : "Replier la fiche"
-        );
+        boutonToggle.innerHTML = replie
+            ? `<svg width="17" height="17" viewBox="0 0 24 24"
+                    fill="none" stroke="currentColor"
+                    stroke-width="1.8" stroke-linecap="round"
+                    stroke-linejoin="round">
+                    <path d="M7 10l5 5 5-5"/>
+               </svg>`
+            : `<svg width="17" height="17" viewBox="0 0 24 24"
+                    fill="none" stroke="currentColor"
+                    stroke-width="1.8" stroke-linecap="round"
+                    stroke-linejoin="round">
+                    <path d="M7 14l5-5 5 5"/>
+               </svg>`;
 
         boutonToggle.title = replie
-            ? "Ouvrir la fiche"
+            ? "Déplier la fiche"
             : "Replier la fiche";
+    });
+
+    // Ancrer / désancrer
+    boutonAncrer.addEventListener("click", function () {
+
+        ficheAncree = !ficheAncree;
+
+        if (ficheAncree) {
+
+            map.closePopup();
+
+            document.body.appendChild(popup);
+
+            popup.classList.add("patrimoine-popup-ancree");
+
+            boutonAncrer.title = "Désancrer la fiche";
+
+        } else {
+
+            popup.classList.remove("patrimoine-popup-ancree");
+
+            map.openPopup(popup.innerHTML, latlng);
+
+            const nouveauPopup = map._popup;
+
+            if (nouveauPopup) {
+                activerCommandesPopup(
+                    nouveauPopup.getElement(),
+                    map,
+                    latlng
+                );
+            }
+        }
     });
 
     // Zoom sur l'objet
@@ -426,7 +466,7 @@ function activerCommandesPopup(popup, map, latlng) {
     });
 }
 
-
+                                  
 // ============================================================
 // 11. ÉTIQUETTES DES SITES
 // ============================================================

@@ -483,10 +483,7 @@ function appliquerFiltres() {
 // Actualiser la taille des symboles à chaque changement de zoom
 map.on("zoomend", function () {
     marqueursPatrimoine.forEach(element => {
-        element.marqueur.setIcon(creerIcone({
-            "Type d'objet": element.type,
-            "Etat des lieux": element.etat
-        }));
+        element.marqueur.setIcon(creerIcone(element.site));
     });
 });
 
@@ -977,7 +974,8 @@ async function chargerPatrimoine() {
                 marqueur,
                 type,
                 etat,
-                nom
+                nom,
+                site
             });
 
             // Ajouter le marqueur si les filtres l'autorisent.

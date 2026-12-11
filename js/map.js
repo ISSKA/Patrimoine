@@ -158,12 +158,10 @@ function determinerEtat(site) {
 
 // Taille des symboles selon le niveau de zoom
 function tailleSymboleSelonZoom(zoom) {
-    // Taille minimale et maximale
-    const tailleMin = 8;
-    const tailleMax = 28;
+    const tailleMin = 14;
+    const tailleMax = 36;
 
-    // Facteur d'agrandissement progressif
-    const taille = tailleMin * Math.pow(1.18, zoom - 8);
+    const taille = tailleMin * Math.pow(1.16, zoom - 8);
 
     return Math.round(
         Math.max(tailleMin, Math.min(tailleMax, taille))
@@ -811,8 +809,8 @@ controleFiltres.onAdd = function () {
         const texte = document.createElement("span");
         texte.textContent = type;
 
-        label.appendChild(symbole);
         label.appendChild(checkbox);
+        label.appendChild(symbole);
         label.appendChild(texte);
 
         listeTypes.appendChild(label);

@@ -294,15 +294,10 @@ main {
    ========================================== */
 
 .patrimoine-checkbox .patrimoine-legende-symbole {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-
-    width: 22px;
-    flex: 0 0 22px;
-
-    font-size: 17px;
-    font-weight: bold;
+    display: inline-block;
+    width: 15px;
+    height: 15px;
+    flex: 0 0 15px;
 }
 
 
@@ -357,8 +352,8 @@ main {
 
 .patrimoine-legende-symbole {
     display: inline-block;
-    width: 24px;
-    height: 24px;
+    width: 15px;
+    height: 15px;
     flex-shrink: 0;
 }
 

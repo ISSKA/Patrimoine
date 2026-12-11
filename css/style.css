@@ -356,6 +356,7 @@ main {
     flex-shrink: 0;
 }
 
+
 /* ==========================================
    POPUP DES FICHES
    ========================================== */
@@ -380,6 +381,10 @@ main {
     border-top: 1px solid #ccc;
     margin: 8px 0;
 }
+
+/* ==========================================
+   COMMANDES DE LA FICHE
+   ========================================== */
 
 /* Barre des commandes */
 .patrimoine-popup-actions {
@@ -419,28 +424,72 @@ main {
     height: 17px;
 }
 
-/* Bouton replier / déplier */
-.patrimoine-popup-toggle {
+/* Groupe des boutons à droite */
+.patrimoine-popup-actions-gauche {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* Boutons ancrer et replier */
+.patrimoine-popup-toggle,
+.patrimoine-popup-ancrer {
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 26px;
-    height: 26px;
+
+    width: 25px;
+    height: 25px;
     padding: 0;
-    border: 1px solid #ccc;
-    border-radius: 4px;
-    background: #f5f5f5;
+
+    border: none;
+    background: transparent;
+    box-shadow: none;
+
     color: #777;
-    font-size: 17px;
-    font-weight: normal;
     cursor: pointer;
     flex-shrink: 0;
 }
 
-.patrimoine-popup-toggle:hover {
-    background: #e5e5e5;
-    color: #333;
+.patrimoine-popup-toggle:hover,
+.patrimoine-popup-ancrer:hover {
+    color: #222;
 }
+
+/* ==========================================
+   FICHE ANCRÉE
+   ========================================== */
+
+.patrimoine-popup-ancree {
+    position: fixed !important;
+
+    top: 90px !important;
+    right: 15px !important;
+    left: auto !important;
+    bottom: auto !important;
+
+    z-index: 2000;
+
+    width: 400px;
+    max-width: calc(100vw - 30px);
+
+    padding: 12px;
+
+    background: white;
+    border: 1px solid #bbb;
+    border-radius: 5px;
+
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+}
+
+/* Tableau de la fiche ancrée */
+.patrimoine-popup-ancree .patrimoine-popup-table-wrap {
+    max-height: calc(100vh - 220px);
+}
+
+/* ==========================================
+   TABLEAU DES INFORMATIONS
+   ========================================== */
 
 /* Zone du tableau */
 .patrimoine-popup-table-wrap {

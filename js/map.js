@@ -428,17 +428,9 @@ function activerCommandesPopup(popup, map, latlng, marqueur) {
 
     const fiche = popup.querySelector(".patrimoine-popup");
 
-    if (!fiche || fiche.dataset.commandesInitialisees === "true") {
-        return;
-    }
+    if (!fiche) return;
 
     function lierCommandes(element, estAncree = false) {
-
-        if (element.dataset.commandesInitialisees === "true") {
-            return;
-        }
-
-        element.dataset.commandesInitialisees = "true";
 
         const tableau = element.querySelector(
             ".patrimoine-popup-table-wrap"
@@ -460,58 +452,40 @@ function activerCommandesPopup(popup, map, latlng, marqueur) {
             ".patrimoine-popup-fermer"
         );
 
-        if (
-            !tableau ||
-            !boutonZoom ||
-            !boutonAncrer ||
-            !boutonToggle ||
-            !boutonFermer
-        ) {
-            return;
-        }
+        if (!tableau || !boutonZoom || !boutonAncrer ||
+            !boutonToggle || !boutonFermer) return;
 
-        // Restaurer l'état réduit si nécessaire
+        // Restaurer l'état réduit
         if (marqueur._ficheRepliee) {
             tableau.classList.add("patrimoine-popup-replie");
         }
 
         function actualiserIconeToggle() {
+
             const repliee = tableau.classList.contains(
                 "patrimoine-popup-replie"
             );
 
             boutonToggle.innerHTML = repliee
-                ? `
-                    <svg viewBox="0 0 24 24"
-                         width="17"
-                         height="17"
-                         fill="none"
-                         stroke="currentColor"
-                         stroke-width="2"
-                         stroke-linecap="round"
-                         stroke-linejoin="round">
-                        <path d="M6 10l6 6 6-6"></path>
-                    </svg>
-                  `
-                : `
-                    <svg viewBox="0 0 24 24"
-                         width="17"
-                         height="17"
-                         fill="none"
-                         stroke="currentColor"
-                         stroke-width="2"
-                         stroke-linecap="round"
-                         stroke-linejoin="round">
-                        <path d="M6 14l6-6 6 6"></path>
-                    </svg>
-                  `;
+                ? `<svg viewBox="0 0 24 24" width="17" height="17"
+                       fill="none" stroke="currentColor"
+                       stroke-width="2" stroke-linecap="round"
+                       stroke-linejoin="round">
+                       <path d="M6 10l6 6 6-6"></path>
+                   </svg>`
+                : `<svg viewBox="0 0 24 24" width="17" height="17"
+                       fill="none" stroke="currentColor"
+                       stroke-width="2" stroke-linecap="round"
+                       stroke-linejoin="round">
+                       <path d="M6 14l6-6 6 6"></path>
+                   </svg>`;
 
             boutonToggle.title = repliee
                 ? "Développer la fiche"
                 : "Réduire la fiche";
         }
 
-        // Réduire ou développer la fiche
+        // Réduire / développer
         boutonToggle.addEventListener("click", function () {
 
             tableau.classList.toggle("patrimoine-popup-replie");
@@ -524,35 +498,51 @@ function activerCommandesPopup(popup, map, latlng, marqueur) {
 
         actualiserIconeToggle();
 
-        // Zoom sur l'objet
+        // Zoom
         boutonZoom.addEventListener("click", function () {
             map.setView(latlng, Math.max(map.getZoom(), 17));
         });
 
-        // Ancrer ou désancrer la fiche
+        // Ancrer / désancrer
         boutonAncrer.addEventListener("click", function () {
 
             if (estAncree) {
+
+                // Mémoriser l'état de la fiche
+                marqueur._ficheRepliee =
+                    tableau.classList.contains("patrimoine-popup-replie");
+
+                // Supprimer la fiche ancrée
                 element.remove();
+
+                // Rouvrir la popup sur le marqueur
                 marqueur.openPopup();
+
                 return;
             }
 
+            // Créer la fiche ancrée
             const copie = element.cloneNode(true);
 
             copie.classList.add("patrimoine-popup-ancree");
 
             document.body.appendChild(copie);
 
-            // Fermer la popup Leaflet sans supprimer la copie
+            // Fermer la popup Leaflet
             map.closePopup();
 
+            // Activer les commandes de la copie
             lierCommandes(copie, true);
         });
 
-        // Fermer la fiche ancrée
+        // Fermer
         boutonFermer.addEventListener("click", function () {
-            element.remove();
+
+            if (estAncree) {
+                element.remove();
+            } else {
+                map.closePopup();
+            }
         });
     }
 

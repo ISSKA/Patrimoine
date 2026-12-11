@@ -156,6 +156,20 @@ function determinerEtat(site) {
 // 8. CRÉATION DES SYMBOLES SUR LA CARTE
 // ============================================================
 
+// Taille des symboles selon le niveau de zoom
+function tailleSymboleSelonZoom(zoom) {
+    // Taille minimale et maximale
+    const tailleMin = 8;
+    const tailleMax = 28;
+
+    // Facteur d'agrandissement progressif
+    const taille = tailleMin * Math.pow(1.18, zoom - 8);
+
+    return Math.round(
+        Math.max(tailleMin, Math.min(tailleMax, taille))
+    );
+}
+
 function creerIcone(site) {
     const type = determinerType(site);
     const etat = determinerEtat(site);
@@ -164,21 +178,23 @@ function creerIcone(site) {
     const couleur = couleursEtat[etat] || couleursEtat["Inconnu"];
     const chemin = `./symboles/${encodeURIComponent(fichier)}`;
 
+    const taille = tailleSymboleSelonZoom(map.getZoom());
+
     return L.divIcon({
         className: "patrimoine-marqueur",
         html: `
             <div class="patrimoine-symbole"
                  style="
-                    width: 28px;
-                    height: 28px;
+                    width: ${taille}px;
+                    height: ${taille}px;
                     background-color: ${couleur};
                     -webkit-mask: url('${chemin}') center / contain no-repeat;
                     mask: url('${chemin}') center / contain no-repeat;
                  ">
             </div>
         `,
-        iconSize: [28, 28],
-        iconAnchor: [14, 14]
+        iconSize: [taille, taille],
+        iconAnchor: [taille / 2, taille / 2]
     });
 }
 
@@ -465,6 +481,16 @@ function appliquerFiltres() {
 
     actualiserEtiquettes();
 }
+
+// Actualiser la taille des symboles à chaque changement de zoom
+map.on("zoomend", function () {
+    marqueursPatrimoine.forEach(element => {
+        element.marqueur.setIcon(creerIcone({
+            "Type d'objet": element.type,
+            "Etat des lieux": element.etat
+        }));
+    });
+});
 
 
 // ============================================================

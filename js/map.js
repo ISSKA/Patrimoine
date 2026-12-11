@@ -177,7 +177,7 @@ function creerIcone(site) {
     const chemin = `./symboles/${encodeURIComponent(fichier)}`;
 
     const taille = tailleSymboleSelonZoom(map.getZoom());
-    const epaisseurContour = 1;
+    const epaisseurContour = 0.5;
 
     return L.divIcon({
         className: "patrimoine-marqueur",
@@ -190,7 +190,7 @@ function creerIcone(site) {
                 <div style="
                     position: absolute;
                     inset: -${epaisseurContour}px;
-                    background-color: white;
+                    background-color: black;
                     -webkit-mask: url('${chemin}') center / contain no-repeat;
                     mask: url('${chemin}') center / contain no-repeat;
                 "></div>

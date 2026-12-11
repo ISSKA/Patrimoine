@@ -626,11 +626,11 @@ main {
     align-items: center;
     justify-content: center;
     background: white;
-    border: 2px solid rgba(0, 0, 0, 0.2);
+    border: 2px solid rgba(0, 0, 0, 0.4);
     border-radius: 4px;
     color: #333;
     cursor: pointer;
-    box-shadow: 0 1px 5px rgba(0, 0, 0, 0.65);
+    box-shadow: 0 1px 5px rgba(0, 0, 0, 0.25);
 }
 
 .patrimoine-bouton-accueil:hover {

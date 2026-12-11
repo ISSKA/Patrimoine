@@ -219,61 +219,31 @@ function creerPopup(site, type, etat) {
 
     const nom = site["Nom"] || "Site sans nom";
 
-    // Date de visite au format jj.mm.aaaa
-    function formaterDate(date) {
-        if (!date) return null;
-
-        const correspondance = String(date).match(
-            /^(\d{4})-(\d{2})-(\d{2})/
-        );
-
-        if (correspondance) {
-            return `${correspondance[3]}.${correspondance[2]}.${correspondance[1]}`;
-        }
-
-        return String(date);
-    }
-
-    const dateActualisation = formaterDate(site["date_actualisation"]);
-    
-    const titre = dateActualisation
-        ? `${nom} - état au ${dateActualisation}`
-        : nom;
-
-    // Recherche d'un champ sous plusieurs noms possibles
     function valeur(...noms) {
         for (const nomChamp of noms) {
             const v = site[nomChamp];
-
-            if (v !== null && v !== undefined && v !== "") {
+            if (v !== undefined && v !== null && v !== "") {
                 return v;
             }
         }
         return null;
     }
 
-    // Affichage des valeurs simples, listes et fichiers
     function afficherValeur(v) {
-
         if (v === null || v === undefined || v === "") {
-            return "";
+            return "—";
         }
 
         if (Array.isArray(v)) {
-            return v.map(afficherValeur).filter(Boolean).join("<br>");
+            return v.map(afficherValeur).join(", ");
         }
 
         if (typeof v === "object") {
-
-            // Fichier Baserow avec adresse URL
             if (v.url && /^https?:\/\//i.test(v.url)) {
-                const nomFichier = v.name || "Ouvrir le fichier";
+                const nomFichier = echapperHTML(v.name || "Ouvrir le fichier");
+                const url = echapperHTML(v.url);
 
-                return `<a href="${echapperHTML(v.url)}"
-                    target="_blank"
-                    rel="noopener noreferrer">
-                    ${echapperHTML(nomFichier)}
-                </a>`;
+                return `<a href="${url}" target="_blank" rel="noopener noreferrer">${nomFichier}</a>`;
             }
 
             if (v.value !== undefined) {
@@ -286,7 +256,12 @@ function creerPopup(site, type, etat) {
         return echapperHTML(String(v));
     }
 
-    // Toutes les métadonnées, dans un ordre logique
+    const dateActualisation = formaterDate(site["date_actualisation"]);
+
+    const titre = dateActualisation
+        ? `${nom} - état au ${dateActualisation}`
+        : nom;
+
     const champs = [
         ["Nom", ["Nom"]],
         ["Numéro fiche", ["Numéro fiche"]],
@@ -314,206 +289,262 @@ function creerPopup(site, type, etat) {
         ["Zone de protection des eaux", ["Zone de protection des eaux"]],
         ["Volume de déchets [m3]", ["Volume de déchets [m3]"]]
     ];
-    
-    // Construction du tableau HTML
+
     let tableau = "";
 
-    champs.forEach(([libelle, nomsChamps], index) => {
+    champs.forEach(([libelle, noms], index) => {
+        const v = valeur(...noms);
 
-        const v = valeur(...nomsChamps);
-        const contenu = afficherValeur(v);
+        if (v === null) return;
+
+        const classe = index % 2 === 0
+            ? "patrimoine-popup-pair"
+            : "patrimoine-popup-impair";
 
         tableau += `
-            <tr class="${index % 2 === 0 ? "patrimoine-popup-pair" : "patrimoine-popup-impair"}">
+            <tr class="${classe}">
                 <td>${echapperHTML(libelle)}</td>
-                <td>${contenu}</td>
+                <td>${afficherValeur(v)}</td>
             </tr>
         `;
     });
 
     return `
-        <div class="patrimoine-popup-actions">
-        
-            <div class="patrimoine-popup-actions-gauche">
-        
-                <!-- Ancrer / désancrer -->
-                <button type="button"
+        <div class="patrimoine-popup">
+
+            <h3>${echapperHTML(titre)}</h3>
+
+            <div class="patrimoine-popup-actions">
+
+                <button
+                    type="button"
+                    class="patrimoine-popup-zoom"
+                    title="Zoomer sur l'objet"
+                    aria-label="Zoomer sur l'objet"
+                >
+                    <svg class="patrimoine-popup-zoom-icone"
+                         viewBox="0 0 24 24"
+                         width="18"
+                         height="18"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="2"
+                         stroke-linecap="round">
+                        <circle cx="10.5" cy="10.5" r="6.5"></circle>
+                        <path d="M15.5 15.5L21 21"></path>
+                        <path d="M10.5 7.5V13.5M7.5 10.5H13.5"></path>
+                    </svg>
+                    Zoom sur l'objet
+                </button>
+
+                <div class="patrimoine-popup-actions-gauche">
+
+                    <button
+                        type="button"
                         class="patrimoine-popup-ancrer"
+                        title="Ancrer la fiche"
                         aria-label="Ancrer la fiche"
-                        title="Ancrer la fiche">
-                    <svg width="17" height="17"
-                         viewBox="0 0 24 24"
-                         fill="none"
-                         stroke="currentColor"
-                         stroke-width="1.8"
-                         stroke-linecap="round"
-                         stroke-linejoin="round">
-                        <path d="M12 17v5"/>
-                        <path d="M5 3h14l-2 7 3 3H4l3-3z"/>
-                    </svg>
-                </button>
-        
-                <!-- Replier / déplier -->
-                <button type="button"
+                    >
+                        <svg viewBox="0 0 24 24"
+                             width="17"
+                             height="17"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="1.8"
+                             stroke-linecap="round"
+                             stroke-linejoin="round">
+                            <path d="M12 22V12"></path>
+                            <path d="M5 3h14l-2 6H7L5 3z"></path>
+                            <path d="M8 9l-2 3h12l-2-3"></path>
+                        </svg>
+                    </button>
+
+                    <button
+                        type="button"
                         class="patrimoine-popup-toggle"
-                        aria-label="Replier la fiche"
-                        title="Replier la fiche">
-                    <svg width="17" height="17"
-                         viewBox="0 0 24 24"
-                         fill="none"
-                         stroke="currentColor"
-                         stroke-width="1.8"
-                         stroke-linecap="round"
-                         stroke-linejoin="round">
-                        <path d="M7 14l5-5 5 5"/>
-                    </svg>
-                </button>
-        
+                        title="Réduire la fiche"
+                        aria-label="Réduire la fiche"
+                    >
+                        <svg viewBox="0 0 24 24"
+                             width="17"
+                             height="17"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="2"
+                             stroke-linecap="round"
+                             stroke-linejoin="round">
+                            <path d="M6 14l6-6 6 6"></path>
+                        </svg>
+                    </button>
+
+                    <button
+                        type="button"
+                        class="patrimoine-popup-fermer"
+                        title="Fermer la fiche"
+                        aria-label="Fermer la fiche"
+                    >
+                        <svg viewBox="0 0 24 24"
+                             width="17"
+                             height="17"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="2"
+                             stroke-linecap="round">
+                            <path d="M18 6L6 18M6 6l12 12"></path>
+                        </svg>
+                    </button>
+
+                </div>
             </div>
-        
+
+            <div class="patrimoine-popup-separateur"></div>
+
+            <div class="patrimoine-popup-table-wrap">
+                <table class="patrimoine-popup-table">
+                    <tbody>
+                        ${tableau}
+                    </tbody>
+                </table>
+            </div>
+
         </div>
     `;
 }
 
 // Commandes de la fenêtre popup
-function activerCommandesPopup(popup, map, latlng) {
+function activerCommandesPopup(popup, map, latlng, marqueur) {
 
-    // Récupération de la fiche à l'intérieur du popup Leaflet
     const fiche = popup.querySelector(".patrimoine-popup");
 
-    if (!fiche) return;
+    if (!fiche || fiche.dataset.commandesInitialisees === "true") {
+        return;
+    }
 
-    // Éviter de créer plusieurs fois les mêmes événements
-    if (fiche.dataset.commandesInitialisees === "true") return;
+    function lierCommandes(element, estAncree = false) {
 
-    fiche.dataset.commandesInitialisees = "true";
+        if (element.dataset.commandesInitialisees === "true") {
+            return;
+        }
 
-    const contenu = fiche.querySelector(
-        ".patrimoine-popup-table-wrap"
-    );
+        element.dataset.commandesInitialisees = "true";
 
-    const boutonToggle = fiche.querySelector(
-        ".patrimoine-popup-toggle"
-    );
-
-    const boutonAncrer = fiche.querySelector(
-        ".patrimoine-popup-ancrer"
-    );
-
-    const boutonZoom = fiche.querySelector(
-        ".patrimoine-popup-zoom"
-    );
-
-    const groupeBoutons = fiche.querySelector(
-        ".patrimoine-popup-actions-gauche"
-    );
-
-    if (!contenu || !boutonToggle || !boutonAncrer ||
-        !boutonZoom || !groupeBoutons) return;
-
-    // Créer le bouton de fermeture pour le mode ancré
-    const boutonFermer = document.createElement("button");
-
-    boutonFermer.type = "button";
-    boutonFermer.className = "patrimoine-popup-fermer";
-    boutonFermer.title = "Fermer la fiche";
-    boutonFermer.setAttribute("aria-label", "Fermer la fiche");
-
-    boutonFermer.innerHTML = `
-        <svg width="17" height="17"
-             viewBox="0 0 24 24"
-             fill="none"
-             stroke="currentColor"
-             stroke-width="1.8"
-             stroke-linecap="round">
-            <path d="M18 6L6 18M6 6l12 12"/>
-        </svg>
-    `;
-
-    groupeBoutons.appendChild(boutonFermer);
-
-    // État initial
-    contenu.classList.remove("patrimoine-popup-replie");
-
-    let ficheAncree = false;
-
-    // Replier / déplier
-    boutonToggle.addEventListener("click", function () {
-
-        const replie = contenu.classList.toggle(
-            "patrimoine-popup-replie"
+        const tableau = element.querySelector(
+            ".patrimoine-popup-table-wrap"
         );
 
-        boutonToggle.innerHTML = replie
-            ? `<svg width="17" height="17" viewBox="0 0 24 24"
-                    fill="none" stroke="currentColor"
-                    stroke-width="1.8" stroke-linecap="round"
-                    stroke-linejoin="round">
-                    <path d="M7 10l5 5 5-5"/>
-               </svg>`
-            : `<svg width="17" height="17" viewBox="0 0 24 24"
-                    fill="none" stroke="currentColor"
-                    stroke-width="1.8" stroke-linecap="round"
-                    stroke-linejoin="round">
-                    <path d="M7 14l5-5 5 5"/>
-               </svg>`;
+        const boutonZoom = element.querySelector(
+            ".patrimoine-popup-zoom"
+        );
 
-        boutonToggle.title = replie
-            ? "Déplier la fiche"
-            : "Replier la fiche";
-    });
+        const boutonAncrer = element.querySelector(
+            ".patrimoine-popup-ancrer"
+        );
 
-    // Ancrer / désancrer
-    boutonAncrer.addEventListener("click", function () {
+        const boutonToggle = element.querySelector(
+            ".patrimoine-popup-toggle"
+        );
 
-        if (!ficheAncree) {
+        const boutonFermer = element.querySelector(
+            ".patrimoine-popup-fermer"
+        );
 
-            // Déplacer la fiche hors du popup Leaflet
-            // avant de fermer son enveloppe
-            document.body.appendChild(fiche);
+        if (
+            !tableau ||
+            !boutonZoom ||
+            !boutonAncrer ||
+            !boutonToggle ||
+            !boutonFermer
+        ) {
+            return;
+        }
 
-            fiche.classList.add("patrimoine-popup-ancree");
+        // Restaurer l'état réduit si nécessaire
+        if (marqueur._ficheRepliee) {
+            tableau.classList.add("patrimoine-popup-replie");
+        }
 
-            // Fermer uniquement l'enveloppe Leaflet
+        function actualiserIconeToggle() {
+            const repliee = tableau.classList.contains(
+                "patrimoine-popup-replie"
+            );
+
+            boutonToggle.innerHTML = repliee
+                ? `
+                    <svg viewBox="0 0 24 24"
+                         width="17"
+                         height="17"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="2"
+                         stroke-linecap="round"
+                         stroke-linejoin="round">
+                        <path d="M6 10l6 6 6-6"></path>
+                    </svg>
+                  `
+                : `
+                    <svg viewBox="0 0 24 24"
+                         width="17"
+                         height="17"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="2"
+                         stroke-linecap="round"
+                         stroke-linejoin="round">
+                        <path d="M6 14l6-6 6 6"></path>
+                    </svg>
+                  `;
+
+            boutonToggle.title = repliee
+                ? "Développer la fiche"
+                : "Réduire la fiche";
+        }
+
+        // Réduire ou développer la fiche
+        boutonToggle.addEventListener("click", function () {
+
+            tableau.classList.toggle("patrimoine-popup-replie");
+
+            marqueur._ficheRepliee =
+                tableau.classList.contains("patrimoine-popup-replie");
+
+            actualiserIconeToggle();
+        });
+
+        actualiserIconeToggle();
+
+        // Zoom sur l'objet
+        boutonZoom.addEventListener("click", function () {
+            map.setView(latlng, Math.max(map.getZoom(), 17));
+        });
+
+        // Ancrer ou désancrer la fiche
+        boutonAncrer.addEventListener("click", function () {
+
+            if (estAncree) {
+                element.remove();
+                marqueur.openPopup();
+                return;
+            }
+
+            const copie = element.cloneNode(true);
+
+            copie.classList.add("patrimoine-popup-ancree");
+
+            document.body.appendChild(copie);
+
+            // Fermer la popup Leaflet sans supprimer la copie
             map.closePopup();
 
-            ficheAncree = true;
+            lierCommandes(copie, true);
+        });
 
-            boutonAncrer.title = "Désancrer la fiche";
-            boutonAncrer.setAttribute(
-                "aria-label",
-                "Désancrer la fiche"
-            );
+        // Fermer la fiche ancrée
+        boutonFermer.addEventListener("click", function () {
+            element.remove();
+        });
+    }
 
-        } else {
-
-            // Retirer le mode ancré
-            fiche.classList.remove("patrimoine-popup-ancree");
-
-            ficheAncree = false;
-
-            // Réinsérer le même élément dans un popup Leaflet
-            map.openPopup(fiche, latlng);
-
-            boutonAncrer.title = "Ancrer la fiche";
-            boutonAncrer.setAttribute(
-                "aria-label",
-                "Ancrer la fiche"
-            );
-        }
-    });
-
-    // Zoom sur l'objet
-    boutonZoom.addEventListener("click", function () {
-        map.setView(latlng, Math.max(map.getZoom(), 17));
-    });
-
-    // Fermer la fiche lorsqu'elle est ancrée
-    boutonFermer.addEventListener("click", function () {
-
-        fiche.remove();
-        ficheAncree = false;
-    });
+    lierCommandes(fiche);
 }
 
                                   
@@ -1053,7 +1084,8 @@ async function chargerPatrimoine() {
                 activerCommandesPopup(
                     e.popup.getElement(),
                     map,
-                    marqueur.getLatLng()
+                    marqueur.getLatLng(),
+                    marqueur
                 );
             });
 

@@ -177,48 +177,24 @@ function creerIcone(site) {
     const chemin = `./symboles/${encodeURIComponent(fichier)}`;
 
     const taille = tailleSymboleSelonZoom(map.getZoom());
-    const epaisseurContour = 0.5;
 
     return L.divIcon({
         className: "patrimoine-marqueur",
         html: `
-            <div style="
-                position: relative;
-                width: ${taille}px;
-                height: ${taille}px;
-            ">
-                <div style="
-                    position: absolute;
-                    inset: -${epaisseurContour}px;
-                    background-color: black;
+            <div class="patrimoine-symbole"
+                 style="
+                    width: ${taille}px;
+                    height: ${taille}px;
+                    background-color: ${couleur};
                     -webkit-mask: url('${chemin}') center / contain no-repeat;
                     mask: url('${chemin}') center / contain no-repeat;
-                "></div>
-
-                <div class="patrimoine-symbole"
-                     style="
-                        position: absolute;
-                        inset: 0;
-                        width: ${taille}px;
-                        height: ${taille}px;
-                        background-color: ${couleur};
-                        -webkit-mask: url('${chemin}') center / contain no-repeat;
-                        mask: url('${chemin}') center / contain no-repeat;
-                     ">
-                </div>
+                 ">
             </div>
         `,
-        iconSize: [
-            taille + epaisseurContour * 2,
-            taille + epaisseurContour * 2
-        ],
-        iconAnchor: [
-            taille / 2 + epaisseurContour,
-            taille / 2 + epaisseurContour
-        ]
+        iconSize: [taille, taille],
+        iconAnchor: [taille / 2, taille / 2]
     });
 }
-
 
 // ============================================================
 // 9. PROTECTION DU TEXTE DANS LES POPUPS
